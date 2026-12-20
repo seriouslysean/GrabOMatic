@@ -1,0 +1,22 @@
+## Interface: 16001
+## Title: Grab-o-Matic
+## Notes: Repairs your gear and sells what you don't need at a vendor.
+## Category: Jig Boltgrip's Toolkit
+## Author: Jig Boltgrip
+## Version: @project-version@
+## X-License: GPL-3.0
+## X-Website: https://github.com/seriouslysean/GrabOMatic
+## SavedVariables: GrabOMaticDB
+## IconTexture: Interface\AddOns\GrabOMatic\Art\Icon
+## AddonCompartmentFunc: JigBoltgripToolkit_OnAddonCompartmentClick
+## AddonCompartmentFuncOnEnter: JigBoltgripToolkit_OnAddonCompartmentEnter
+## AddonCompartmentFuncOnLeave: JigBoltgripToolkit_OnAddonCompartmentLeave
+
+Libs\LibStub\LibStub.lua
+Libs\AceLocale-3.0\AceLocale-3.0.lua
+Libs\JigBoltgripToolkit\JigBoltgripToolkit.lua
+Libs\JigBoltgripToolkit\Work.lua
+
+Locales\enUS.lua
+Core.lua
+Settings.lua
