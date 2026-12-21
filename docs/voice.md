@@ -10,7 +10,7 @@
 | Junk sold | Boltgrip's Grab-o-Matic whines and clinks. Sold your junk for 1g 20s! |
 | Gear repaired | Boltgrip's Grab-o-Matic whines and clinks. Repaired your gear for 3g 4s! |
 | Guild funds paid it all | Boltgrip's Grab-o-Matic whines and clinks. Repaired your gear for 3g 4s from guild funds! |
-| Guild funds paid part | Boltgrip's Grab-o-Matic whines and clinks. Repaired your gear for 3g 4s, 1g from guild funds! |
+| Guild funds paid part | Boltgrip's Grab-o-Matic whines and clinks. Repaired your gear for 3g 4s, 1g of it from guild funds! |
 | Not enough coin to repair | Boltgrip's Grab-o-Matic pinches the air and clinks. Not enough coin for the 3g 4s repair! |
 | Junk sold, then any repair line | Boltgrip's Grab-o-Matic whines and clinks. Sold your junk for 1g 20s! Repaired your gear for 3g 4s! |
 

@@ -10,10 +10,10 @@ ns.voice = {
 	repaired = { noise = NOISE, report = L["Repaired your gear for %s!"] },
 	repairedGuild = { noise = NOISE, report = L["Repaired your gear for %s from guild funds!"] },
 	-- Arguments: the whole repair, then the guild's part.
-	repairedSplit = { noise = NOISE, report = L["Repaired your gear for %s, %s from guild funds!"] },
+	repairedSplit = { noise = NOISE, report = L["Repaired your gear for %s, %s of it from guild funds!"] },
 	short = { noise = FAULT, report = L["Not enough coin for the %s repair!"] },
 	soldRepaired = { noise = NOISE, report = L["Sold your junk for %s! Repaired your gear for %s!"] },
 	soldRepairedGuild = { noise = NOISE, report = L["Sold your junk for %s! Repaired your gear for %s from guild funds!"] },
-	soldRepairedSplit = { noise = NOISE, report = L["Sold your junk for %s! Repaired your gear for %s, %s from guild funds!"] },
+	soldRepairedSplit = { noise = NOISE, report = L["Sold your junk for %s! Repaired your gear for %s, %s of it from guild funds!"] },
 	soldShort = { noise = FAULT, report = L["Sold your junk for %s! Not enough coin for the %s repair!"] },
 }

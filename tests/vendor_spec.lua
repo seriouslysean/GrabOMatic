@@ -114,7 +114,7 @@ describe("a vendor visit", function()
 		-- The guild bank's money reads 0 at a vendor, so the player paid.
 		{ "lets the guild pay", { money = 500, cost = 200, guild = 1000 }, "Repaired your gear for 200c from guild funds!", "guild", 500 },
 		{ "names the guild's part", { money = 500, cost = 200, guild = 150, junk = { 10 } },
-			"Sold your junk for 10c! Repaired your gear for 200c, 150c from guild funds!", "guild", 460 },
+			"Sold your junk for 10c! Repaired your gear for 200c, 150c of it from guild funds!", "guild", 460 },
 		-- The line said the guild had repaired when the game had refused.
 		{ "pays from the purse when the guild refuses", { money = 500, cost = 200, guild = "refuse" },
 			"Repaired your gear for 200c!", "purse", 300 },

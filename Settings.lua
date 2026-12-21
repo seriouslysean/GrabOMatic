@@ -11,15 +11,15 @@ function ns.InitSettings()
 		-- The whole-module switch leads with no heading; the labels below are the merchant window's and the guild's own.
 		{ place = "lead", rows = {
 			{ kind = "checkbox", key = "enabled", label = L["Enable Grab-o-Matic"], default = true,
-				tooltip = L["Sells your junk and repairs your gear when you open a vendor."] },
+				tooltip = L["Automatically sell your junk and repair your gear when you visit a vendor."] },
 			{ kind = "checkbox", key = "sellJunk", under = "enabled", label = SELL_ALL_JUNK_ITEMS, default = true,
-				tooltip = L["Sells your junk when a vendor opens. Sold junk can't be bought back."] },
+				tooltip = L["Automatically sell your junk when you visit a vendor. You will not be able to buy it back."] },
 			{ kind = "checkbox", key = "repair", under = "enabled", label = REPAIR_ALL_ITEMS, default = true,
-				tooltip = L["Repairs all your gear when a vendor that repairs opens."] },
+				tooltip = L["Automatically repair all your gear when you visit a vendor who can repair."] },
 			{ kind = "checkbox", key = "guildRepair", under = "repair", label = GUILDCONTROL_OPTION15, default = false,
-				tooltip = L["Pays for repairs from guild funds first, then from your gold."] },
+				tooltip = L["Use guild funds for repairs before your own gold."] },
 			{ kind = "checkbox", key = "chatAlerts", label = L["Show Chat Alerts"], default = true,
-				tooltip = L["Shows a message in chat when your junk is sold or your gear is repaired."] },
+				tooltip = L["Display a message in chat when your junk is sold, your gear is repaired or you can't afford repairs."] },
 		} },
 	})
 	toolkit:RegisterCommands(module, ns.commands)
