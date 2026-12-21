@@ -50,24 +50,43 @@ end
 
 local handlers = {}
 
+-- Whether every gear sale has left its slot.
+local function GearSold()
+	for _, sale in ipairs(visit.gear) do
+		local info = C_Container.GetContainerItemInfo(sale.bag, sale.slot)
+		if info and info.itemID == sale.itemID then return false end
+	end
+	return true
+end
+
+local function AtMerchant()
+	return C_PlayerInteractionManager.IsInteractingWithNpcOfType(Enum.PlayerInteractionType.Merchant)
+end
+
 function handlers.MERCHANT_SHOW()
 	if not ns.db.enabled then return end
-	visit = { sold = 0, repairCost = 0, startMoney = GetMoney() }
+	visit = { sold = 0, repairCost = 0, startMoney = GetMoney(), gear = {} }
 	if ns.db.sellGreys and C_MerchantFrame.IsSellAllJunkEnabled() and C_MerchantFrame.GetNumJunkItems() > 0 then
 		visit.selling = true
 		toolkit:Trace(ns.module, "sell", "junk", C_MerchantFrame.GetNumJunkItems(), "money", visit.startMoney)
 		C_MerchantFrame.SellAllJunkItems()
-	else
-		Settle()
 	end
+	-- Away from a merchant, using a bag item equips it, so each sale checks first.
+	for _, sale in ipairs(ns.UnusableGear()) do
+		if not AtMerchant() then break end
+		visit.selling = true
+		visit.gear[#visit.gear + 1] = sale
+		toolkit:Trace(ns.module, "sell gear", "item", sale.itemID)
+		C_Container.UseContainerItem(sale.bag, sale.slot)
+	end
+	if not visit.selling then Settle() end
 end
 
--- Each sold gray pays on its own; the repair waits for the last.
+-- Each sale pays on its own; the repair waits for the last.
 function handlers.PLAYER_MONEY()
-	if visit and visit.selling and not visit.done then
-		toolkit:Trace(ns.module, "money", "money", GetMoney(), "junk_left", (C_MerchantFrame.GetNumJunkItems()))
-	end
-	if visit and visit.selling and not visit.done and C_MerchantFrame.GetNumJunkItems() == 0 then
+	if not (visit and visit.selling and not visit.done) then return end
+	toolkit:Trace(ns.module, "money", "money", GetMoney(), "junk_left", (C_MerchantFrame.GetNumJunkItems()))
+	if C_MerchantFrame.GetNumJunkItems() == 0 and GearSold() then
 		Settle()
 	end
 end

@@ -11,6 +11,14 @@
 - Repair All is all or nothing. When the player's part is more than the purse holds after the sale, nothing is repaired and the line says so.
 - A window closed mid-sale repairs nothing. The line reports what sold.
 
+## Unusable gear
+
+- With Sell Unusable Soulbound Gear on (off by default), soulbound armor and weapons this character can never equip sell at the vendor, up to 12 a visit, the buyback's size.
+- Can never equip: `C_TransmogCollection.PlayerCanCollectSource` says it can't, and the item's required level is at or below the character's. Level alone is never the reason.
+- Never sold: items in an equipment set, quest items, items with no vendor price, items still tradeable to the group (a `TradeTimeRemaining` tooltip line).
+- Each sale is `C_Container.UseContainerItem`, checked at a merchant first. Away from one it would equip the item.
+- The repair waits until every gray and gear sale has paid.
+
 ## Departs from Blizzard
 
 - Sell All Junk. Blizzard's button asks first with a confirmation popup. The module sells on opening with no question.
@@ -18,6 +26,9 @@
   - Return when: players lose grays they meant to keep.
 
 ## Open in game
+
+- Whether `UseContainerItem` from addon code at `MERCHANT_SHOW` sells without a block.
+- Whether a weapon type the character could still train reads as can't equip (the log names each verdict).
 
 - Whether `SellAllJunkItems`, `RepairAllItems` and `RepairAllItems(true)` called from addon code at `MERCHANT_SHOW` and `PLAYER_MONEY` run without `ADDON_ACTION_BLOCKED` or `ADDON_ACTION_FORBIDDEN` on the Deck.
 - Whether `GetNumJunkItems()` reaches 0 by the last sale's `PLAYER_MONEY`.

@@ -14,6 +14,8 @@ function ns.InitSettings()
 				tooltip = L["Turns Grab-o-Matic on or off."] },
 			{ kind = "checkbox", key = "sellGreys", under = "enabled", label = L["Sell Gray Items"], default = true,
 				tooltip = L["Sells every gray item in your bags when a vendor opens."] },
+			{ kind = "checkbox", key = "sellUnusable", under = "enabled", label = L["Sell Unusable Soulbound Gear"], default = false,
+				tooltip = L["Sells soulbound gear this character can never equip, up to 12 a visit."] },
 			{ kind = "checkbox", key = "repair", under = "enabled", label = L["Repair All"], default = true,
 				tooltip = L["Repairs all your gear when a vendor that repairs opens."] },
 			{ kind = "checkbox", key = "guildRepair", under = "repair", label = L["Use Guild Funds"], default = false,
