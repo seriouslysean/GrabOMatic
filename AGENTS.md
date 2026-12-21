@@ -1,6 +1,6 @@
 # Grab-o-Matic
 
-A WoW Forever addon. Repairs your gear and sells what you don't need at a vendor.
+A WoW Forever addon. Bags full of junk and armor falling apart? Grab-o-Matic sells the junk and repairs your gear as soon as you talk to a vendor.
 
 Client: WoW Forever 1.60.1 (Interface 16001). Blizzard's UI source for this client: [Gethe/wow-ui-source, `forever` branch](https://github.com/Gethe/wow-ui-source/tree/forever).
 
