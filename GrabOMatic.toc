@@ -6,6 +6,7 @@
 ## Version: @project-version@
 ## X-License: GPL-3.0
 ## X-Website: https://github.com/seriouslysean/GrabOMatic
+## X-Curse-Project-ID: 1891848
 ## SavedVariables: GrabOMaticDB
 ## SavedVariablesPerCharacter: GrabOMaticCharDB
 ## IconTexture: Interface\AddOns\GrabOMatic\Art\Icon
