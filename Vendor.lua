@@ -32,9 +32,12 @@ end
 local function Settle()
 	visit.sold = math.max(0, GetMoney() - visit.startMoney)
 	local cost, canRepair = GetRepairAllCost()
+	toolkit:Trace(ns.module, "settle", "sold", visit.sold, "money", GetMoney(), "cost", cost, "can_repair", canRepair,
+		"merchant_repairs", CanMerchantRepair(), "junk_left", (C_MerchantFrame.GetNumJunkItems()))
 	if ns.db.repair and CanMerchantRepair() and canRepair and cost > 0 then
 		local guild = GuildShare(cost)
 		if GetMoney() >= cost - guild then
+			toolkit:Trace(ns.module, "repair", "guild_share", guild, "cost", cost)
 			RepairAllItems(guild > 0)
 			visit.repairCost, visit.guild = cost, guild > 0
 		else
@@ -52,6 +55,7 @@ function handlers.MERCHANT_SHOW()
 	visit = { sold = 0, repairCost = 0, startMoney = GetMoney() }
 	if ns.db.sellGreys and C_MerchantFrame.IsSellAllJunkEnabled() and C_MerchantFrame.GetNumJunkItems() > 0 then
 		visit.selling = true
+		toolkit:Trace(ns.module, "sell", "junk", C_MerchantFrame.GetNumJunkItems(), "money", visit.startMoney)
 		C_MerchantFrame.SellAllJunkItems()
 	else
 		Settle()
@@ -60,6 +64,9 @@ end
 
 -- Each sold gray pays on its own; the repair waits for the last.
 function handlers.PLAYER_MONEY()
+	if visit and visit.selling and not visit.done then
+		toolkit:Trace(ns.module, "money", "money", GetMoney(), "junk_left", (C_MerchantFrame.GetNumJunkItems()))
+	end
 	if visit and visit.selling and not visit.done and C_MerchantFrame.GetNumJunkItems() == 0 then
 		Settle()
 	end
@@ -68,6 +75,7 @@ end
 -- A window closed mid-sale cannot repair; the line still reports what sold.
 function handlers.MERCHANT_CLOSED()
 	if visit and not visit.done then
+		toolkit:Trace(ns.module, "closed mid sale", "money", GetMoney(), "junk_left", (C_MerchantFrame.GetNumJunkItems()))
 		visit.sold = math.max(0, GetMoney() - visit.startMoney)
 		visit.done = true
 		Speak()
