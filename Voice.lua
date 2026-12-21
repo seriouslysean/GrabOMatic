@@ -1,6 +1,6 @@
 local _, ns = ...
 local L = ns.L
-local NOISE = L["clicks and clenches"]
+local NOISE = L["whines and clinks"]
 
 -- Every line the gauntlet says; read docs/voice.md before adding one.
 -- The library puts "Boltgrip's Grab-o-Matic" before the noise and the period after it.
@@ -14,5 +14,5 @@ ns.voice = {
 	repaired = { noise = NOISE, report = L["Armor mended for %s!"] },
 	repairedGuild = { noise = NOISE, report = L["Armor mended for %s of guild coin!"] },
 	-- The repair cost more than the purse held after the sale. Argument: the cost.
-	short = { noise = L["clicks and stalls"], report = L["Mending needs %s! Purse too light!"] },
+	short = { noise = L["whines and stalls"], report = L["Mending needs %s! Purse too light!"] },
 }
