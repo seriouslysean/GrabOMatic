@@ -18,6 +18,8 @@ function ns.InitSettings()
 				tooltip = L["Repairs all your gear when a vendor that repairs opens."] },
 			{ kind = "checkbox", key = "guildRepair", under = "repair", label = GUILDCONTROL_OPTION15, default = false,
 				tooltip = L["Pays for repairs from guild funds first, then from your gold."] },
+			{ kind = "checkbox", key = "chatAlerts", label = L["Show Chat Alerts"], default = true,
+				tooltip = L["Shows a message in chat when your junk is sold or your gear is repaired."] },
 		} },
 	})
 	toolkit:RegisterCommands(module, ns.commands)

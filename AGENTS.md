@@ -78,6 +78,7 @@ This module has no rules of its own yet.
 - `Troubleshooting.lua` holds the working build's log and its questions.
 - `Locales/enUS.lua` holds every word a player sees.
 - `Libs/JigBoltgripToolkit` holds the toolkit's files and its shared checks.
+- `tests/` holds the vendor visit's specs.
 - `scripts/` holds the check and the copies to the Deck and the Mac.
 
 ## Docs

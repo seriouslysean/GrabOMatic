@@ -13,7 +13,7 @@ Bags full of junk and armor falling apart? Grab-o-Matic sells the junk and repai
 ## Features
 
 - Sells your junk when you open a vendor, the same items as the vendor's Sell All Junk button
-- Repairs all your gear at a vendor that repairs, after the junk's coin comes in
+- Repairs all your gear at a vendor that repairs, with the junk's coin if you need it
 - Can pay for repairs from guild funds first
 
 ## Settings
@@ -22,6 +22,7 @@ Bags full of junk and armor falling apart? Grab-o-Matic sells the junk and repai
   - **Sell All Junk Items** sells your junk when a vendor opens. Sold junk can't be bought back
   - **Repair All Items** repairs your gear at a vendor that repairs
     - **Guild Bank Repair** pays for repairs from guild funds first, then from your gold
+- **Show Chat Alerts** shows a message in chat when your junk is sold or your gear is repaired
 
 Each character keeps its own settings.
 

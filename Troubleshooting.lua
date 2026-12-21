@@ -7,13 +7,14 @@ local _, ns = ...
 -- What a report of a wrong sale or repair needs (toolkit docs/rules.md, "Tester build").
 function ns.module.state()
 	local db = ns.charDB
-	return "enabled", db.enabled, "sell_junk", db.sellJunk, "repair", db.repair, "guild_repair", db.guildRepair
+	return "enabled", db.enabled, "sell_junk", db.sellJunk, "repair", db.repair, "guild_repair", db.guildRepair,
+		"chat_alerts", db.chatAlerts
 end
 ns.module.testerKeep = { sell = true, ["sale progress"] = true, settle = true, repair = true, ["closed mid sale"] = true }
 
 -- question sell: does SellAllJunkItems from addon code at MERCHANT_SHOW sell without a block?
--- question sale progress: which comes last for the final sale, its money or its bag update?
--- question settle: does junk reach 0, or does an item the vendor won't take keep it above 0 and hold the repair?
+-- question sale progress: does any gap between two sales pass the 0.4 seconds of a look?
+-- question settle: does an item the vendor won't take leave junk behind, and does the repair still run?
 -- question repair: does RepairAllItems from addon code repair, and what do the guild reads give at a merchant?
 -- question closed mid sale: how often does a window close before the sale finishes?
 

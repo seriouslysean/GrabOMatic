@@ -8,3 +8,4 @@ Options are saved in `GrabOMaticCharDB`, per character; a new character starts f
 | `sellJunk` | on | Sell your junk when a vendor opens |
 | `repair` | on | Repair all gear at a vendor that repairs |
 | `guildRepair` | off | Guild funds pay first |
+| `chatAlerts` | on | Say what was sold and repaired |

@@ -1,35 +1,51 @@
 local _, ns = ...
 local toolkit = ns.toolkit
 
--- One vendor visit: the junk is sold, then everything is repaired, then the gauntlet speaks once.
--- Selling first lets the junk's coin pay for the repair.
-local visit
+-- One vendor visit: the junk is sold, everything is repaired, then the gauntlet speaks once. The game answers a sale and
+-- a repair with purse and durability events, any number in any order, so a step is over when a whole look sees none.
+local LOOK_SECONDS = 0.4
+-- How many quiet looks a step gets when the game has not answered it at all: a slow answer, or none to come, as for
+-- junk with no price.
+local PATIENT_LOOKS = 5
 
--- What the guild covers of a repair, as Blizzard's guild repair button counts it: the withdraw allowance, or the whole
--- bank for -1, capped by the bank's money (Blizzard_UIPanels_Game/Mainline/MerchantFrame.xml, its OnEnter).
-local function GuildShare(cost)
-	if not ns.charDB.guildRepair or not CanGuildBankRepair() then return 0 end
-	local allowed, bank = GetGuildBankWithdrawMoney(), GetGuildBankMoney()
-	allowed = allowed == -1 and bank or math.min(allowed, bank)
-	return math.min(allowed, cost)
-end
+local visit, frame
 
 local function Money(amount)
 	return GetMoneyString(amount, true)
 end
 
+-- What the repair costs now, 0 when it is off, done or not offered here.
+local function RepairCost()
+	if not (ns.charDB.repair and CanMerchantRepair()) then return 0 end
+	local cost, canRepair = GetRepairAllCost()
+	return canRepair and cost or 0
+end
+
+-- The sale's coin, counted from the purse: the price of every item Blizzard's Sell All Junk really sold, from any bag.
+-- A repair paid during the sale is added back.
+local function Sold()
+	return visit.sold or math.max(0, GetMoney() - visit.startMoney + (visit.mended and visit.cost or 0))
+end
+
+-- What the guild paid: the part of the cost the purse did not lose.
+local function GuildShare()
+	if not visit.guild then return 0 end
+	return math.min(visit.cost, math.max(0, visit.cost - (visit.beforeRepair - GetMoney())))
+end
+
 -- The repair's outcome: its line's key and coin arguments, or nil when nothing was repaired or tried.
 local function RepairOutcome()
 	if visit.short then return "short", Money(visit.short) end
-	local cost, guild = visit.repairCost, visit.guildShare
-	if cost == 0 then return nil end
+	if not visit.mended then return nil end
+	local cost, guild = visit.cost, GuildShare()
 	if guild >= cost then return "repairedGuild", Money(cost) end
 	if guild > 0 then return "repairedSplit", Money(cost), Money(guild) end
 	return "repaired", Money(cost)
 end
 
 local function Speak()
-	local voice, sold = ns.voice, visit.sold
+	if not ns.charDB.chatAlerts then return end
+	local voice, sold = ns.voice, Sold()
 	local key, first, second = RepairOutcome()
 	if sold > 0 and key then
 		key = "sold" .. key:sub(1, 1):upper() .. key:sub(2)
@@ -41,60 +57,108 @@ local function Speak()
 	end
 end
 
--- The sale's coin, counted from the purse: the price of every item Blizzard's Sell All Junk really sold, from any bag.
-local function Settle()
-	visit.sold = math.max(0, GetMoney() - visit.startMoney)
-	local cost, canRepair = GetRepairAllCost()
-	toolkit:Trace(ns.module, "settle", "sold", visit.sold, "money", GetMoney(), "cost", cost, "can_repair", canRepair,
-		"merchant_repairs", CanMerchantRepair(), "junk_left", (C_MerchantFrame.GetNumJunkItems()))
-	if ns.charDB.repair and CanMerchantRepair() and canRepair and cost > 0 then
-		local guild = GuildShare(cost)
-		if GetMoney() >= cost - guild then
-			toolkit:Trace(ns.module, "repair", "guild_share", guild, "cost", cost, "guild_allowed", GetGuildBankWithdrawMoney(),
-				"guild_bank", (GetGuildBankMoney()))
-			RepairAllItems(guild > 0)
-			visit.repairCost, visit.guildShare = cost, guild
-		else
+local Look, StopLooking
+
+-- The game's answers are only listened for while one is due.
+local function Listen()
+	frame:RegisterEvent("PLAYER_MONEY")
+	frame:RegisterEvent("UPDATE_INVENTORY_DURABILITY")
+end
+
+local function Finish()
+	frame:UnregisterEvent("PLAYER_MONEY")
+	frame:UnregisterEvent("UPDATE_INVENTORY_DURABILITY")
+	StopLooking()
+	toolkit:Trace(ns.module, "settle", "sold", Sold(), "money", GetMoney(), "cost", visit.cost, "mended", visit.mended,
+		"short", visit.short, "closed", visit.closed, "junk_left", (C_MerchantFrame.GetNumJunkItems()))
+	Speak()
+	visit = nil
+end
+
+-- Asks for the repair. It counts as done only when the game says so (UPDATE_INVENTORY_DURABILITY).
+local function Repair(cost, guild)
+	toolkit:Trace(ns.module, "repair", "guild", guild, "cost", cost, "money", GetMoney(),
+		"guild_allowed", GetGuildBankWithdrawMoney(), "guild_bank", (GetGuildBankMoney()))
+	visit.asked, visit.guild = true, visit.guild or guild
+	visit.cost, visit.beforeRepair = visit.cost or cost, visit.beforeRepair or GetMoney()
+	visit.looks = 0
+	Listen()
+	RepairAllItems(guild)
+	Look()
+end
+
+-- Guild funds are asked first and the game decides, as with Blizzard's guild repair button: the bank's money reads 0 until
+-- the bank has been opened, so it can't tell. What the guild leaves unpaid comes from the purse.
+local function NextStep()
+	visit.sold, visit.selling = Sold(), false
+	local cost = not (visit.closed or visit.mended) and RepairCost() or 0
+	if cost > 0 then
+		if not visit.asked and ns.charDB.guildRepair and CanGuildBankRepair() then return Repair(cost, true) end
+		if GetMoney() < cost then
 			visit.short = cost
+		elseif not visit.askedPurse then
+			visit.askedPurse = true
+			return Repair(cost, false)
 		end
 	end
-	visit.done = true
-	Speak()
+	Finish()
 end
+
+Look, StopLooking = toolkit:Coalesce(ns.module, function()
+	if not visit then return end
+	if visit.moved then
+		visit.moved = false
+		return Look()
+	end
+	visit.looks = visit.looks + 1
+	local unanswered = (visit.asked and not visit.mended) or (visit.selling and Sold() == 0)
+	if unanswered and not visit.closed and visit.looks < PATIENT_LOOKS then return Look() end
+	NextStep()
+end, LOOK_SECONDS, "vendor look")
 
 local handlers = {}
 
 function handlers.MERCHANT_SHOW()
+	if visit then Finish() end
 	if not ns.charDB.enabled then return end
-	visit = { sold = 0, repairCost = 0, guildShare = 0, startMoney = GetMoney() }
-	if ns.charDB.sellJunk and C_MerchantFrame.IsSellAllJunkEnabled() and C_MerchantFrame.GetNumJunkItems() > 0 then
-		visit.selling = true
-		toolkit:Trace(ns.module, "sell", "junk", C_MerchantFrame.GetNumJunkItems(), "money", visit.startMoney)
-		C_MerchantFrame.SellAllJunkItems()
-	end
-	if not visit.selling then Settle() end
-end
-
--- Each sale pays and leaves its slot on its own, in either order; the repair waits for the last.
-local function SettleWhenSold(event)
-	if not (visit and visit.selling and not visit.done) then return end
-	toolkit:Trace(ns.module, "sale progress", "event", event, "money", GetMoney(), "junk_left", (C_MerchantFrame.GetNumJunkItems()))
-	if C_MerchantFrame.GetNumJunkItems() == 0 then
-		Settle()
+	visit = { startMoney = GetMoney(), looks = 0 }
+	local junk = ns.charDB.sellJunk and C_MerchantFrame.IsSellAllJunkEnabled() and C_MerchantFrame.GetNumJunkItems() or 0
+	if junk == 0 then return NextStep() end
+	visit.selling = true
+	toolkit:Trace(ns.module, "sell", "junk", junk, "money", visit.startMoney)
+	Listen()
+	C_MerchantFrame.SellAllJunkItems()
+	Look()
+	-- The repair waits for the junk's coin only when it needs it. Guild funds wait too, so the purse shows who paid.
+	local cost = RepairCost()
+	if cost > 0 and visit.startMoney >= cost and not (ns.charDB.guildRepair and CanGuildBankRepair()) then
+		visit.askedPurse = true
+		Repair(cost, false)
 	end
 end
-function handlers.PLAYER_MONEY() SettleWhenSold("money") end
-function handlers.BAG_UPDATE_DELAYED() SettleWhenSold("bags") end
 
--- A window closed mid-sale cannot repair; the line still reports what sold.
+function handlers.PLAYER_MONEY()
+	if not visit then return end
+	visit.moved = true
+	if visit.selling then
+		local now = GetTime()
+		toolkit:Trace(ns.module, "sale progress", "money", GetMoney(), "gap_s", now - (visit.lastMoney or now))
+		visit.lastMoney = now
+	end
+end
+
+-- After the window closes the cost reads 0, so an answer that late counts as the repair.
+function handlers.UPDATE_INVENTORY_DURABILITY()
+	if not (visit and visit.asked) then return end
+	visit.moved = true
+	visit.mended = RepairCost() == 0
+end
+
+-- A window closed early starts nothing more; the answers already on their way are still counted.
 function handlers.MERCHANT_CLOSED()
-	if visit and not visit.done then
-		toolkit:Trace(ns.module, "closed mid sale", "money", GetMoney(), "junk_left", (C_MerchantFrame.GetNumJunkItems()))
-		visit.sold = math.max(0, GetMoney() - visit.startMoney)
-		visit.done = true
-		Speak()
-	end
-	visit = nil
+	if not visit then return end
+	if visit.selling and not visit.closed then toolkit:Trace(ns.module, "closed mid sale", "money", (GetMoney())) end
+	visit.closed = true
 end
 
-toolkit:EventFrame(ns.module, handlers)
+frame = toolkit:EventFrame(ns.module, handlers, { later = { PLAYER_MONEY = true, UPDATE_INVENTORY_DURABILITY = true } })
