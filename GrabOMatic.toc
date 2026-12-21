@@ -19,4 +19,6 @@ Libs\JigBoltgripToolkit\Work.lua
 
 Locales\enUS.lua
 Core.lua
+Voice.lua
+Vendor.lua
 Settings.lua
