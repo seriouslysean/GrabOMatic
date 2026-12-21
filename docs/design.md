@@ -15,7 +15,7 @@
 
 - With Sell Unusable Soulbound Gear on (off by default), soulbound armor and weapons this character can never equip sell at the vendor, up to 12 a visit, the buyback's size.
 - Can never equip: `C_TransmogCollection.PlayerCanCollectSource` says it can't, and the item's required level is at or below the character's. Level alone is never the reason.
-- An enchanter (knows Disenchant) keeps green and better gear; only whites sell.
+- Every option saves per character, so an enchanter leaves it off and keeps gear to disenchant while another character sells.
 - Never sold: items in an equipment set, quest items, items with no vendor price, items still tradeable to the group (a `TradeTimeRemaining` tooltip line).
 - Each sale is `C_Container.UseContainerItem`, checked at a merchant first. Away from one it would equip the item.
 - The repair waits until every gray and gear sale has paid.

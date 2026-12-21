@@ -7,7 +7,7 @@ ns.commands = {}
 function ns.InitSettings()
 	local toolkit = ns.toolkit
 	local module = toolkit:RegisterModule(addonName)
-	toolkit:BuildOptions(module, ns.db, {
+	toolkit:BuildOptions(module, ns.charDB, {
 		{ heading = GENERAL, place = "features", rows = {
 			-- The tooltip says what Off stops, never the label again (toolkit docs/options.md, "Tooltips").
 			{ kind = "checkbox", key = "enabled", label = L["Enable Grab-o-Matic"], default = true,

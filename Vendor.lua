@@ -8,7 +8,7 @@ local visit
 -- What the guild covers of a repair, as Blizzard's guild repair button counts it: the withdraw allowance, or the whole
 -- bank for -1, capped by the bank's money (Blizzard_UIPanels_Game/Mainline/MerchantFrame.xml, its OnEnter).
 local function GuildShare(cost)
-	if not ns.db.guildRepair or not CanGuildBankRepair() then return 0 end
+	if not ns.charDB.guildRepair or not CanGuildBankRepair() then return 0 end
 	local allowed, bank = GetGuildBankWithdrawMoney(), GetGuildBankMoney()
 	allowed = allowed == -1 and bank or math.min(allowed, bank)
 	return math.min(allowed, cost)
@@ -34,7 +34,7 @@ local function Settle()
 	local cost, canRepair = GetRepairAllCost()
 	toolkit:Trace(ns.module, "settle", "sold", visit.sold, "money", GetMoney(), "cost", cost, "can_repair", canRepair,
 		"merchant_repairs", CanMerchantRepair(), "junk_left", (C_MerchantFrame.GetNumJunkItems()))
-	if ns.db.repair and CanMerchantRepair() and canRepair and cost > 0 then
+	if ns.charDB.repair and CanMerchantRepair() and canRepair and cost > 0 then
 		local guild = GuildShare(cost)
 		if GetMoney() >= cost - guild then
 			toolkit:Trace(ns.module, "repair", "guild_share", guild, "cost", cost)
@@ -64,9 +64,9 @@ local function AtMerchant()
 end
 
 function handlers.MERCHANT_SHOW()
-	if not ns.db.enabled then return end
+	if not ns.charDB.enabled then return end
 	visit = { sold = 0, repairCost = 0, startMoney = GetMoney(), gear = {} }
-	if ns.db.sellGreys and C_MerchantFrame.IsSellAllJunkEnabled() and C_MerchantFrame.GetNumJunkItems() > 0 then
+	if ns.charDB.sellGreys and C_MerchantFrame.IsSellAllJunkEnabled() and C_MerchantFrame.GetNumJunkItems() > 0 then
 		visit.selling = true
 		toolkit:Trace(ns.module, "sell", "junk", C_MerchantFrame.GetNumJunkItems(), "money", visit.startMoney)
 		C_MerchantFrame.SellAllJunkItems()
