@@ -67,7 +67,7 @@ function handlers.MERCHANT_SHOW()
 	if not ns.charDB.enabled then return end
 	visit = { sold = 0, repairCost = 0, startMoney = GetMoney(), gear = {} }
 	if ns.charDB.sellGreys and C_MerchantFrame.IsSellAllJunkEnabled() and C_MerchantFrame.GetNumJunkItems() > 0 then
-		visit.selling = true
+		visit.selling, visit.junk = true, true
 		toolkit:Trace(ns.module, "sell", "junk", C_MerchantFrame.GetNumJunkItems(), "money", visit.startMoney)
 		C_MerchantFrame.SellAllJunkItems()
 	end
@@ -82,14 +82,16 @@ function handlers.MERCHANT_SHOW()
 	if not visit.selling then Settle() end
 end
 
--- Each sale pays on its own; the repair waits for the last.
-function handlers.PLAYER_MONEY()
+-- Each sale pays and leaves its slot on its own, in either order; the repair waits for the last.
+local function SettleWhenSold(event)
 	if not (visit and visit.selling and not visit.done) then return end
-	toolkit:Trace(ns.module, "money", "money", GetMoney(), "junk_left", (C_MerchantFrame.GetNumJunkItems()))
-	if C_MerchantFrame.GetNumJunkItems() == 0 and GearSold() then
+	toolkit:Trace(ns.module, "sale progress", "event", event, "money", GetMoney(), "junk_left", (C_MerchantFrame.GetNumJunkItems()))
+	if (not visit.junk or C_MerchantFrame.GetNumJunkItems() == 0) and GearSold() then
 		Settle()
 	end
 end
+function handlers.PLAYER_MONEY() SettleWhenSold("money") end
+function handlers.BAG_UPDATE_DELAYED() SettleWhenSold("bags") end
 
 -- A window closed mid-sale cannot repair; the line still reports what sold.
 function handlers.MERCHANT_CLOSED()

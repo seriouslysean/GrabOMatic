@@ -16,9 +16,9 @@
 - With Sell Unusable Soulbound Gear on (off by default), soulbound armor and weapons this character can never equip sell at the vendor, up to 12 a visit, the buyback's size.
 - Can never equip: `C_TransmogCollection.PlayerCanCollectSource` says it can't, and the item's required level is at or below the character's. Level alone is never the reason.
 - Every option saves per character, so an enchanter leaves it off and keeps gear to disenchant while another character sells.
-- Never sold: items in an equipment set, quest items, items with no vendor price, items still tradeable to the group (a `TradeTimeRemaining` tooltip line).
+- Only slots a class can be barred from. Never sold: shirts, tabards, relics, fishing poles, items in an equipment set, quest items, items with no vendor price, refundable items, items still tradeable to the group (a `TradeTimeRemaining` tooltip line).
 - Each sale is `C_Container.UseContainerItem`, checked at a merchant first. Away from one it would equip the item.
-- The repair waits until every gray and gear sale has paid.
+- The repair waits until the grays are gone and every gear sale has left its slot, checked on each money and bag event.
 
 ## Departs from Blizzard
 
@@ -29,7 +29,7 @@
 ## Open in game
 
 - Whether `UseContainerItem` from addon code at `MERCHANT_SHOW` sells without a block.
-- Whether a weapon type the character could still train reads as can't equip (the log names each verdict).
+- Whether a weapon type the character could still train reads as can't equip (the log names each verdict). The appearance call answers for collecting, so this is the rule's known weak spot.
 
 - Whether `SellAllJunkItems`, `RepairAllItems` and `RepairAllItems(true)` called from addon code at `MERCHANT_SHOW` and `PLAYER_MONEY` run without `ADDON_ACTION_BLOCKED` or `ADDON_ACTION_FORBIDDEN` on the Deck.
 - Whether `GetNumJunkItems()` reaches 0 by the last sale's `PLAYER_MONEY`.
