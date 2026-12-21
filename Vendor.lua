@@ -50,34 +50,13 @@ end
 
 local handlers = {}
 
--- Whether every gear sale has left its slot.
-local function GearSold()
-	for _, sale in ipairs(visit.gear) do
-		local info = C_Container.GetContainerItemInfo(sale.bag, sale.slot)
-		if info and info.itemID == sale.itemID then return false end
-	end
-	return true
-end
-
-local function AtMerchant()
-	return C_PlayerInteractionManager.IsInteractingWithNpcOfType(Enum.PlayerInteractionType.Merchant)
-end
-
 function handlers.MERCHANT_SHOW()
 	if not ns.charDB.enabled then return end
-	visit = { sold = 0, repairCost = 0, startMoney = GetMoney(), gear = {} }
+	visit = { sold = 0, repairCost = 0, startMoney = GetMoney() }
 	if ns.charDB.sellGreys and C_MerchantFrame.IsSellAllJunkEnabled() and C_MerchantFrame.GetNumJunkItems() > 0 then
 		visit.selling, visit.junk = true, true
 		toolkit:Trace(ns.module, "sell", "junk", C_MerchantFrame.GetNumJunkItems(), "money", visit.startMoney)
 		C_MerchantFrame.SellAllJunkItems()
-	end
-	-- Away from a merchant, using a bag item equips it, so each sale checks first.
-	for _, sale in ipairs(ns.UnusableGear()) do
-		if not AtMerchant() then break end
-		visit.selling = true
-		visit.gear[#visit.gear + 1] = sale
-		toolkit:Trace(ns.module, "sell gear", "item", sale.itemID)
-		C_Container.UseContainerItem(sale.bag, sale.slot)
 	end
 	if not visit.selling then Settle() end
 end
@@ -86,7 +65,7 @@ end
 local function SettleWhenSold(event)
 	if not (visit and visit.selling and not visit.done) then return end
 	toolkit:Trace(ns.module, "sale progress", "event", event, "money", GetMoney(), "junk_left", (C_MerchantFrame.GetNumJunkItems()))
-	if (not visit.junk or C_MerchantFrame.GetNumJunkItems() == 0) and GearSold() then
+	if (not visit.junk or C_MerchantFrame.GetNumJunkItems() == 0) then
 		Settle()
 	end
 end

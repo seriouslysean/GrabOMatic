@@ -10,7 +10,7 @@ ns.module = ns.toolkit:NewModule(addonName, "WARRIOR", "grabomatic")
 -- step, in order. InitSettings runs next, before anything reads an option. The game saves a checkbox's default as its row is
 -- made, and a choice's only once changed (toolkit docs/options.md, "Kit gaps"). `defaults` is for fields with no row.
 EventUtil.ContinueOnAddOnLoaded(addonName, function()
-	-- Options are per character: one character sells what another keeps (an enchanter keeps gear to disenchant).
+	-- Options are per character: each character keeps its own way of selling and repairing.
 	ns.db, ns.charDB = ns.toolkit:LoadSaved(ns.module, addonName .. "DB", { schema = 1, migrations = {}, defaults = {},
 		character = addonName .. "CharDB", characterDefaults = {} })
 	ns.InitSettings()
