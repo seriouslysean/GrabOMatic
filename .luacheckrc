@@ -7,7 +7,7 @@ max_line_length = false
 ignore = { "21./self", "212" }
 read_globals = {
 	"EventUtil", "GENERAL", "LibStub",
-	"C_MerchantFrame", "C_Container", "C_Item", "C_TransmogCollection", "C_TooltipInfo", "C_PlayerInteractionManager", "Enum", "NUM_BAG_SLOTS", "UnitLevel", "CanGuildBankRepair",
+	"C_MerchantFrame", "C_Container", "C_Item", "C_TransmogCollection", "C_TooltipInfo", "C_PlayerInteractionManager", "Enum", "NUM_BAG_SLOTS", "UnitLevel", "C_SpellBook", "CanGuildBankRepair",
 	"GetGuildBankWithdrawMoney", "GetMoneyString", "GetRepairAllCost", "CanMerchantRepair", "RepairAllItems", "GetMoney", "GetGuildBankMoney",
 }
 files["tests"] = { std = "+busted" }
