@@ -1,6 +1,6 @@
 # Data
 
-Options are saved in `GrabOMaticCharDB`, per character; a new character starts from the defaults. `GrabOMaticDB` holds the account's working log. Nothing is shared.
+Options are saved in `GrabOMaticCharDB`, per character; a new character starts from the defaults. `GrabOMaticDB` holds the account's log. Nothing is shared.
 
 | Key | Default | What it holds |
 |---|---|---|

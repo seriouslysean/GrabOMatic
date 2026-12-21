@@ -69,8 +69,10 @@ local function Finish()
 	frame:UnregisterEvent("PLAYER_MONEY")
 	frame:UnregisterEvent("UPDATE_INVENTORY_DURABILITY")
 	StopLooking()
-	toolkit:Trace(ns.module, "settle", "sold", Sold(), "money", GetMoney(), "cost", visit.cost, "mended", visit.mended,
-		"short", visit.short, "closed", visit.closed, "junk_left", (C_MerchantFrame.GetNumJunkItems()))
+	if ns.module.log.BETA then
+		ns.module.log.beta("settle", "sold", Sold(), "money", GetMoney(), "cost", visit.cost, "mended", visit.mended,
+			"short", visit.short, "closed", visit.closed, "junk_left", (C_MerchantFrame.GetNumJunkItems()))
+	end
 	Speak()
 	local reopened = visit.reopened
 	visit = nil
@@ -79,8 +81,10 @@ end
 
 -- Asks for the repair. It counts as done only when the game says so (UPDATE_INVENTORY_DURABILITY).
 local function Repair(cost, guild)
-	toolkit:Trace(ns.module, "repair", "guild", guild, "cost", cost, "money", GetMoney(),
-		"guild_allowed", GetGuildBankWithdrawMoney(), "guild_bank", (GetGuildBankMoney()))
+	if ns.module.log.BETA then
+		ns.module.log.beta("repair", "guild", guild, "cost", cost, "money", GetMoney(),
+			"guild_allowed", GetGuildBankWithdrawMoney(), "guild_bank", (GetGuildBankMoney()))
+	end
 	visit.asked, visit.guild = true, visit.guild or guild
 	visit.cost, visit.beforeRepair = visit.cost or cost, visit.beforeRepair or GetMoney()
 	visit.looks = 0
@@ -124,7 +128,7 @@ function Start()
 	local junk = ns.charDB.sellJunk and C_MerchantFrame.IsSellAllJunkEnabled() and C_MerchantFrame.GetNumJunkItems() or 0
 	if junk == 0 then return NextStep() end
 	visit.selling = true
-	toolkit:Trace(ns.module, "sell", "junk", junk, "money", visit.startMoney)
+	ns.module.log.working("sell", "junk", junk, "money", visit.startMoney)
 	Listen()
 	C_MerchantFrame.SellAllJunkItems()
 	Look()
@@ -150,9 +154,9 @@ end
 function handlers.PLAYER_MONEY()
 	if not visit then return end
 	visit.moved = true
-	if visit.selling then
+	if ns.module.log.WORKING and visit.selling then
 		local now = GetTime()
-		toolkit:Trace(ns.module, "sale progress", "money", GetMoney(), "gap_s", now - (visit.lastMoney or now))
+		ns.module.log.working("sale progress", "money", GetMoney(), "gap_s", now - (visit.lastMoney or now))
 		visit.lastMoney = now
 	end
 end
@@ -167,7 +171,7 @@ end
 -- A window closed early starts nothing more; the answers already on their way are still counted.
 function handlers.MERCHANT_CLOSED()
 	if not visit then return end
-	if visit.selling and not visit.closed then toolkit:Trace(ns.module, "closed mid sale", "money", (GetMoney())) end
+	if visit.selling and not visit.closed then ns.module.log.working("closed mid sale", "money", (GetMoney())) end
 	visit.closed, visit.reopened = true, nil
 end
 

@@ -78,7 +78,7 @@ local function Visit(world)
 	local ns = {}
 	client.unset[ADDON .. "DB"], client.unset[ADDON .. "CharDB"] = true, true
 	for line in io.lines(ADDON .. ".toc") do
-		if line ~= "" and not line:find("^##") then assert(loadfile((line:gsub("\\", "/"))))(ADDON, ns) end
+		if line ~= "" and not line:find("^#") then assert(loadfile((line:gsub("\\", "/"))))(ADDON, ns) end
 	end
 	client.unset[ADDON .. "DB"], client.unset[ADDON .. "CharDB"] = nil, nil
 	ns.charDB = { enabled = true, sellJunk = true, repair = true, guildRepair = world.guild ~= nil, chatAlerts = world.quiet ~= true }

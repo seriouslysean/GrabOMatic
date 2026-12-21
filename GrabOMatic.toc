@@ -24,4 +24,6 @@ Core.lua
 Voice.lua
 Vendor.lua
 Settings.lua
+#@debug@
 Troubleshooting.lua
+#@end-debug@
