@@ -31,13 +31,13 @@ local function Run(seconds)
 end
 
 -- One visit. world: money, cost, junk = { price, ... } (0 never sells), guild = what guild funds will pay ("refuse" for a
--- guild that pays nothing and repairs nothing), closeAt, options.
+-- guild that pays nothing and repairs nothing), lag = the game's delay on every answer, closeAt, reopenAt, quiet.
 local function Visit(world)
 	now, queue = 0, {}
 	client.ClearFrames()
 	client.errors = {}
 	local open, cost, junk = true, world.cost or 0, #(world.junk or {})
-	local repairs = {}
+	local repairs, lag = {}, world.lag or 0
 	rawset(_G, "GetTime", function() return now end)
 	rawset(_G, "C_Timer", { After = After })
 	rawset(_G, "GetMoney", function() return world.money end)
@@ -49,7 +49,7 @@ local function Visit(world)
 	rawset(_G, "GetGuildBankWithdrawMoney", function() return 100000 end)
 	rawset(_G, "GetGuildBankMoney", function() return 0 end)
 	rawset(_G, "RepairAllItems", function(guild)
-		After(0.1, function()
+		After(0.1 + lag, function()
 			if cost == 0 or (guild and world.guild == "refuse") then return end
 			local own = cost - (guild and math.min(cost, world.guild) or 0)
 			if own > world.money then return end
@@ -66,8 +66,8 @@ local function Visit(world)
 			-- The count drops ahead of the coin.
 			for index, price in ipairs(world.junk) do
 				if price > 0 then
-					After(0.1 * index, function() if open then junk = junk - 1 end end)
-					After(0.1 * index + 0.15, function()
+					After(0.1 * index + lag, function() if open then junk = junk - 1 end end)
+					After(0.1 * index + 0.15 + lag, function()
 						world.money = world.money + price
 						client.Fire("PLAYER_MONEY")
 					end)
@@ -89,6 +89,11 @@ local function Visit(world)
 		Run(world.closeAt)
 		open = false
 		client.Fire("MERCHANT_CLOSED")
+		if world.reopenAt then
+			Run(world.reopenAt - world.closeAt)
+			open = true
+			client.Fire("MERCHANT_SHOW")
+		end
 	end
 	Run(10)
 	assert.same({}, client.errors)
@@ -116,6 +121,12 @@ describe("a vendor visit", function()
 		{ "says so when nobody can pay", { money = 100, cost = 200, guild = "refuse" }, "Not enough coin for the 200c repair!", "", 100 },
 		{ "counts what sold before an early close", { money = 0, cost = 200, junk = { 100, 100 }, closeAt = 0.3 },
 			"Sold your junk for 200c!", "", 200 },
+		-- A window closed before the game answered ended the visit, and the coin was never named.
+		{ "counts a repair answered after the close", { money = 500, cost = 200, lag = 0.5, closeAt = 0.1 },
+			"Repaired your gear for 200c!", "purse", 300 },
+		-- A vendor opened again too soon dropped the sale still due and called the purse too small.
+		{ "waits for the last visit when the vendor reopens", { money = 0, cost = 100, junk = { 100 }, lag = 0.1, closeAt = 0.25, reopenAt = 0.3 },
+			"Sold your junk for 100c! | Repaired your gear for 100c!", "purse", 0 },
 		-- The line had no switch.
 		{ "stays silent with Show Chat Alerts off", { money = 500, cost = 200, quiet = true }, "", "purse", 300 },
 	}) do

@@ -11,7 +11,7 @@
 - Repair uses `RepairAllItems`, as Blizzard's Repair All button does (`Blizzard_UIPanels_Game/Mainline/MerchantFrame.xml`). It counts as done when `UPDATE_INVENTORY_DURABILITY` finds nothing left to repair, the event Blizzard's repair buttons wait for.
 - With Guild Bank Repair on, call `RepairAllItems(true)` whenever `CanGuildBankRepair()`, as Blizzard's guild button does. Never decide from `GetGuildBankMoney()`: it reads 0 until the guild bank has been opened (warcraft.wiki.gg). The guild's share is the part of the cost the purse did not lose.
 - When the guild leaves a repair undone, pay from the purse. When the purse can't, repair nothing and say so.
-- A window closed early starts nothing more. The line counts the answers already on their way.
+- A window closed early starts nothing more. The line counts the answers already on their way. A vendor opened again meanwhile waits for them.
 - Sell All Junk tested on the Deck, 2026-12-21, build 71542: one junk item sold and a 2s 44c repair paid from addon code, no block.
 
 ## Departs from Blizzard

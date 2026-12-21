@@ -57,7 +57,7 @@ local function Speak()
 	end
 end
 
-local Look, StopLooking
+local Look, StopLooking, Start
 
 -- The game's answers are only listened for while one is due.
 local function Listen()
@@ -72,7 +72,9 @@ local function Finish()
 	toolkit:Trace(ns.module, "settle", "sold", Sold(), "money", GetMoney(), "cost", visit.cost, "mended", visit.mended,
 		"short", visit.short, "closed", visit.closed, "junk_left", (C_MerchantFrame.GetNumJunkItems()))
 	Speak()
+	local reopened = visit.reopened
 	visit = nil
+	if reopened then Start() end
 end
 
 -- Asks for the repair. It counts as done only when the game says so (UPDATE_INVENTORY_DURABILITY).
@@ -112,14 +114,11 @@ Look, StopLooking = toolkit:Coalesce(ns.module, function()
 	end
 	visit.looks = visit.looks + 1
 	local unanswered = (visit.asked and not visit.mended) or (visit.selling and Sold() == 0)
-	if unanswered and not visit.closed and visit.looks < PATIENT_LOOKS then return Look() end
+	if unanswered and visit.looks < PATIENT_LOOKS then return Look() end
 	NextStep()
 end, LOOK_SECONDS, "vendor look")
 
-local handlers = {}
-
-function handlers.MERCHANT_SHOW()
-	if visit then Finish() end
+function Start()
 	if not ns.charDB.enabled then return end
 	visit = { startMoney = GetMoney(), looks = 0 }
 	local junk = ns.charDB.sellJunk and C_MerchantFrame.IsSellAllJunkEnabled() and C_MerchantFrame.GetNumJunkItems() or 0
@@ -134,6 +133,17 @@ function handlers.MERCHANT_SHOW()
 	if cost > 0 and visit.startMoney >= cost and not (ns.charDB.guildRepair and CanGuildBankRepair()) then
 		visit.askedPurse = true
 		Repair(cost, false)
+	end
+end
+
+local handlers = {}
+
+-- A vendor opened while the last visit's answers are still due starts once they are in, so none is lost or asked twice.
+function handlers.MERCHANT_SHOW()
+	if visit then
+		visit.reopened = true
+	else
+		Start()
 	end
 end
 
@@ -158,7 +168,7 @@ end
 function handlers.MERCHANT_CLOSED()
 	if not visit then return end
 	if visit.selling and not visit.closed then toolkit:Trace(ns.module, "closed mid sale", "money", (GetMoney())) end
-	visit.closed = true
+	visit.closed, visit.reopened = true, nil
 end
 
 frame = toolkit:EventFrame(ns.module, handlers, { later = { PLAYER_MONEY = true, UPDATE_INVENTORY_DURABILITY = true } })
