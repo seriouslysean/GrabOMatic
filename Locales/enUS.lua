@@ -12,9 +12,9 @@ L["Pays for repairs from guild funds first, then from your gold."] = true
 -- The voiced lines (Voice.lua): noise, then the report. Drafts until approved (docs/voice.md).
 L["whines and clinks"] = true
 L["pinches air and clinks"] = true
-L["Junk tossed for %s! Armor mended for %s!"] = true
-L["Junk tossed for %s! Armor mended for %s of guild coin!"] = true
-L["Junk tossed for %s!"] = true
-L["Armor mended for %s!"] = true
-L["Armor mended for %s of guild coin!"] = true
+L["Sells your junk for %s! Repairs your gear for %s!"] = true
+L["Sells your junk for %s! Repairs your gear for %s of guild coin!"] = true
+L["Sells your junk for %s!"] = true
+L["Repairs your gear for %s!"] = true
+L["Repairs your gear for %s of guild coin!"] = true
 L["Not enough coin, unable to pay!"] = true
