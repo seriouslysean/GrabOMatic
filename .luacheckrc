@@ -7,7 +7,7 @@ max_line_length = false
 ignore = { "21./self", "212" }
 read_globals = {
 	"EventUtil", "GENERAL", "LibStub",
-	"BACKPACK_CONTAINER", "NUM_BAG_SLOTS", "C_Container", "Enum", "C_Item", "C_MerchantFrame", "CanGuildBankRepair",
-	"GetGuildBankWithdrawMoney", "GetMoneyString", "GetRepairAllCost", "CanMerchantRepair", "RepairAllItems", "GetMoney",
+	"C_MerchantFrame", "CanGuildBankRepair",
+	"GetGuildBankWithdrawMoney", "GetMoneyString", "GetRepairAllCost", "CanMerchantRepair", "RepairAllItems", "GetMoney", "GetGuildBankMoney",
 }
 files["tests"] = { std = "+busted" }

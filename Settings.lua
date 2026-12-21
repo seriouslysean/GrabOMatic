@@ -12,12 +12,12 @@ function ns.InitSettings()
 			-- The tooltip says what Off stops, never the label again (toolkit docs/options.md, "Tooltips").
 			{ kind = "checkbox", key = "enabled", label = L["Enable Grab-o-Matic"], default = true,
 				tooltip = L["Turns Grab-o-Matic on or off."] },
-			{ kind = "checkbox", key = "sellGreys", label = L["Sell Gray Items"], default = true,
+			{ kind = "checkbox", key = "sellGreys", under = "enabled", label = L["Sell Gray Items"], default = true,
 				tooltip = L["Sells every gray item in your bags when a vendor opens."] },
-			{ kind = "checkbox", key = "repair", label = L["Repair All"], default = true,
+			{ kind = "checkbox", key = "repair", under = "enabled", label = L["Repair All"], default = true,
 				tooltip = L["Repairs all your gear when a vendor that repairs opens."] },
-			{ kind = "checkbox", key = "guildRepair", label = L["Use Guild Funds"], default = false,
-				tooltip = L["Pays for repairs from guild funds while your guild allows it, then from your own gold."] },
+			{ kind = "checkbox", key = "guildRepair", under = "repair", label = L["Use Guild Funds"], default = false,
+				tooltip = L["Pays for repairs from guild funds first, then from your gold."] },
 		} },
 	})
 	toolkit:RegisterCommands(module, ns.commands)

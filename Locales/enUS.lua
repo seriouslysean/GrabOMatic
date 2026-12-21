@@ -7,7 +7,7 @@ L["Sells every gray item in your bags when a vendor opens."] = true
 L["Repair All"] = true
 L["Repairs all your gear when a vendor that repairs opens."] = true
 L["Use Guild Funds"] = true
-L["Pays for repairs from guild funds while your guild allows it, then from your own gold."] = true
+L["Pays for repairs from guild funds first, then from your gold."] = true
 
 -- The voiced lines (Voice.lua): noise, then the report. Drafts until approved (docs/voice.md).
 L["whines and clinks"] = true
@@ -17,4 +17,4 @@ L["Junk tossed for %s! Armor mended for %s of guild coin!"] = true
 L["Junk tossed for %s!"] = true
 L["Armor mended for %s!"] = true
 L["Armor mended for %s of guild coin!"] = true
-L["Unable to find enough coin! Mending requires %s!"] = true
+L["Not enough coin, unable to pay!"] = true

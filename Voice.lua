@@ -13,6 +13,6 @@ ns.voice = {
 	-- Argument: what the repair cost.
 	repaired = { noise = NOISE, report = L["Armor mended for %s!"] },
 	repairedGuild = { noise = NOISE, report = L["Armor mended for %s of guild coin!"] },
-	-- The repair cost more than the coin on hand after the sale. Argument: the cost.
-	short = { noise = L["pinches air and clinks"], report = L["Unable to find enough coin! Mending requires %s!"] },
+	-- The repair cost more than the coin on hand after the sale.
+	short = { noise = L["pinches air and clinks"], report = L["Not enough coin, unable to pay!"] },
 }
