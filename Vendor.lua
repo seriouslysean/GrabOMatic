@@ -1,8 +1,8 @@
 local _, ns = ...
 local toolkit = ns.toolkit
 
--- One vendor visit: grays are sold, then everything is repaired, then the gauntlet speaks once.
--- Selling first lets the grays' coin pay for the repair.
+-- One vendor visit: junk are sold, then everything is repaired, then the gauntlet speaks once.
+-- Selling first lets the junk' coin pay for the repair.
 local visit
 
 -- What the guild covers of a repair, as Blizzard's guild repair button counts it: the withdraw allowance, or the whole
@@ -37,7 +37,8 @@ local function Settle()
 	if ns.charDB.repair and CanMerchantRepair() and canRepair and cost > 0 then
 		local guild = GuildShare(cost)
 		if GetMoney() >= cost - guild then
-			toolkit:Trace(ns.module, "repair", "guild_share", guild, "cost", cost)
+			toolkit:Trace(ns.module, "repair", "guild_share", guild, "cost", cost, "guild_allowed", GetGuildBankWithdrawMoney(),
+				"guild_bank", (GetGuildBankMoney()))
 			RepairAllItems(guild > 0)
 			visit.repairCost, visit.guild = cost, guild > 0
 		else
@@ -53,8 +54,8 @@ local handlers = {}
 function handlers.MERCHANT_SHOW()
 	if not ns.charDB.enabled then return end
 	visit = { sold = 0, repairCost = 0, startMoney = GetMoney() }
-	if ns.charDB.sellGreys and C_MerchantFrame.IsSellAllJunkEnabled() and C_MerchantFrame.GetNumJunkItems() > 0 then
-		visit.selling, visit.junk = true, true
+	if ns.charDB.sellJunk and C_MerchantFrame.IsSellAllJunkEnabled() and C_MerchantFrame.GetNumJunkItems() > 0 then
+		visit.selling = true
 		toolkit:Trace(ns.module, "sell", "junk", C_MerchantFrame.GetNumJunkItems(), "money", visit.startMoney)
 		C_MerchantFrame.SellAllJunkItems()
 	end
@@ -65,7 +66,7 @@ end
 local function SettleWhenSold(event)
 	if not (visit and visit.selling and not visit.done) then return end
 	toolkit:Trace(ns.module, "sale progress", "event", event, "money", GetMoney(), "junk_left", (C_MerchantFrame.GetNumJunkItems()))
-	if (not visit.junk or C_MerchantFrame.GetNumJunkItems() == 0) then
+	if C_MerchantFrame.GetNumJunkItems() == 0 then
 		Settle()
 	end
 end

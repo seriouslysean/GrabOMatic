@@ -5,6 +5,6 @@ Options are saved in `GrabOMaticCharDB`, per character; a new character starts f
 | Key | Default | What it holds |
 |---|---|---|
 | `enabled` | on | Grab-o-Matic works at vendors |
-| `sellGreys` | on | Sell every gray when a vendor opens |
+| `sellJunk` | on | Sell your junk when a vendor opens |
 | `repair` | on | Repair all gear at a vendor that repairs |
 | `guildRepair` | off | Guild funds pay first |

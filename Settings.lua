@@ -8,15 +8,15 @@ function ns.InitSettings()
 	local toolkit = ns.toolkit
 	local module = toolkit:RegisterModule(addonName)
 	toolkit:BuildOptions(module, ns.charDB, {
-		{ heading = GENERAL, place = "features", rows = {
-			-- The tooltip says what Off stops, never the label again (toolkit docs/options.md, "Tooltips").
+		-- The whole-module switch leads with no heading; the labels below are the merchant window's and the guild's own.
+		{ place = "lead", rows = {
 			{ kind = "checkbox", key = "enabled", label = L["Enable Grab-o-Matic"], default = true,
-				tooltip = L["Turns Grab-o-Matic on or off."] },
-			{ kind = "checkbox", key = "sellGreys", under = "enabled", label = L["Sell Gray Items"], default = true,
-				tooltip = L["Sells every gray item in your bags when a vendor opens."] },
-			{ kind = "checkbox", key = "repair", under = "enabled", label = L["Repair All"], default = true,
+				tooltip = L["Sells your junk and repairs your gear when you open a vendor."] },
+			{ kind = "checkbox", key = "sellJunk", under = "enabled", label = SELL_ALL_JUNK_ITEMS, default = true,
+				tooltip = L["Sells your junk when a vendor opens. Sold junk can't be bought back."] },
+			{ kind = "checkbox", key = "repair", under = "enabled", label = REPAIR_ALL_ITEMS, default = true,
 				tooltip = L["Repairs all your gear when a vendor that repairs opens."] },
-			{ kind = "checkbox", key = "guildRepair", under = "repair", label = L["Use Guild Funds"], default = false,
+			{ kind = "checkbox", key = "guildRepair", under = "repair", label = GUILDCONTROL_OPTION15, default = false,
 				tooltip = L["Pays for repairs from guild funds first, then from your gold."] },
 		} },
 	})

@@ -72,7 +72,10 @@ This module has no rules of its own yet.
 ## Files
 
 - `Core.lua` names the module to the toolkit and loads the saved data.
+- `Voice.lua` holds the chat lines and when each is said.
+- `Vendor.lua` sells the junk and repairs at a vendor.
 - `Settings.lua` holds the options page and the chat commands.
+- `Troubleshooting.lua` holds the working build's log and its questions.
 - `Locales/enUS.lua` holds every word a player sees.
 - `Libs/JigBoltgripToolkit` holds the toolkit's files and its shared checks.
 - `scripts/` holds the check and the copies to the Deck and the Mac.

@@ -6,7 +6,7 @@ globals = { "GrabOMaticDB" }
 max_line_length = false
 ignore = { "21./self", "212" }
 read_globals = {
-	"EventUtil", "GENERAL", "LibStub",
+	"EventUtil", "SELL_ALL_JUNK_ITEMS", "REPAIR_ALL_ITEMS", "GUILDCONTROL_OPTION15", "LibStub",
 	"C_MerchantFrame",  "CanGuildBankRepair",
 	"GetGuildBankWithdrawMoney", "GetMoneyString", "GetRepairAllCost", "CanMerchantRepair", "RepairAllItems", "GetMoney", "GetGuildBankMoney",
 }
