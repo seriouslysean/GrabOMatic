@@ -11,7 +11,7 @@
 | Gear repaired | Boltgrip's Grab-o-Matic whines and clinks. Repaired your gear for 3g 4s! |
 | Guild funds paid it all | Boltgrip's Grab-o-Matic whines and clinks. Repaired your gear for 3g 4s from guild funds! |
 | Guild funds paid part | Boltgrip's Grab-o-Matic whines and clinks. Repaired your gear for 3g 4s, 1g from guild funds! |
-| Not enough coin to repair | Boltgrip's Grab-o-Matic pinches air and clinks. Not enough coin for the 3g 4s repair! |
+| Not enough coin to repair | Boltgrip's Grab-o-Matic pinches the air and clinks. Not enough coin for the 3g 4s repair! |
 | Junk sold, then any repair line | Boltgrip's Grab-o-Matic whines and clinks. Sold your junk for 1g 20s! Repaired your gear for 3g 4s! |
 
-Each pairing with the sale is its own sentence in `Voice.lua`. With a fault the noise is "pinches air and clinks".
+Each pairing with the sale is its own sentence in `Voice.lua`. With a fault the noise is "pinches the air and clinks".

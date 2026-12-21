@@ -8,7 +8,7 @@ L["Pays for repairs from guild funds first, then from your gold."] = true
 
 -- The voiced lines (Voice.lua): noise, then the report.
 L["whines and clinks"] = true
-L["pinches air and clinks"] = true
+L["pinches the air and clinks"] = true
 L["Sold your junk for %s!"] = true
 L["Repaired your gear for %s!"] = true
 L["Repaired your gear for %s from guild funds!"] = true

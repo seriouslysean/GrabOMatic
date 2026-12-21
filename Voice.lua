@@ -1,6 +1,6 @@
 local _, ns = ...
 local L = ns.L
-local NOISE, FAULT = L["whines and clinks"], L["pinches air and clinks"]
+local NOISE, FAULT = L["whines and clinks"], L["pinches the air and clinks"]
 
 -- Every line the gauntlet says; read docs/voice.md before adding one. Each visit's outcome has a whole sentence, so
 -- another language can order it freely. Coin arguments in the order they appear.
