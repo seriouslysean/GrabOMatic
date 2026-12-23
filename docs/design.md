@@ -4,10 +4,10 @@
 
 - On `MERCHANT_SHOW`, sell the junk, repair, then say one line.
 - Repair at once when the purse already covers it. Wait for the junk's coin only when the repair needs it, or when guild funds are asked, so the purse shows who paid.
-- Junk sells through `C_MerchantFrame.SellAllJunkItems`, Blizzard's Sell All Junk, with no cap. It skips bags the player excluded from junk selling.
+- Junk sells through `C_MerchantFrame.SellAllJunkItems`, Blizzard's Sell All Junk, with no cap. Whether it skips a bag with Sell Junk turned off is still open ("Open in game").
 - The game answers a sale and a repair late, one event at a time. Look every 0.4 seconds; a step is over when a whole look saw no `PLAYER_MONEY` or `UPDATE_INVENTORY_DURABILITY`. A step with no answer at all gets five looks, so junk that never sells can't hold the repair.
 - Listen for those two events only while an answer is due.
-- The sale's value is the purse's gain since the window opened, with a repair paid meanwhile added back. It counts every bag and needs no item data loaded.
+- The sale's value is the purse's gain since the window opened, with a repair paid meanwhile added back. It counts every bag and needs no item data loaded. It is 0 until the junk count drops, so something sold by hand while junk with no price is in the bags is not called junk. Something bought or sold by hand while junk is selling still changes the amount.
 - Repair uses `RepairAllItems`, as Blizzard's Repair All button does (`Blizzard_UIPanels_Game/Mainline/MerchantFrame.xml`). It counts as done when `UPDATE_INVENTORY_DURABILITY` finds nothing left to repair, the event Blizzard's repair buttons wait for.
 - With Guild Bank Repair on, call `RepairAllItems(true)` whenever `CanGuildBankRepair()`, as Blizzard's guild button does. Never decide from `GetGuildBankMoney()`: it reads 0 until the guild bank has been opened (warcraft.wiki.gg). The guild's share is the part of the cost the purse did not lose.
 - When the guild leaves a repair undone, pay from the purse. When the purse can't, repair nothing and say so.
@@ -21,6 +21,13 @@
   - Ours: junk sells as the window opens. The tooltip carries the warning. Of 347 gray items with auction listings on one realm, 15 (4%) listed for 1g or more above their vendor price (auction house listings saved 2026-12-20).
   - Approved 2026-12-20.
   - Return when players lose junk they meant to keep.
+
+## Known gaps
+
+- An older version sells the junk of a player who turned that off in a newer one.
+  - The toolkit sets a newer version's save aside and runs on the defaults, and selling is on by default.
+  - No version can cause it yet. The first change of the save's number makes it real, for a player who then goes back a version.
+  - The fix then: sell nothing while `ns.module.savedHeld`.
 
 ## Open in game
 

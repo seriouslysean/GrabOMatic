@@ -31,7 +31,8 @@ local function Run(seconds)
 end
 
 -- One visit. world: money, cost, junk = { price, ... } (0 never sells), guild = what guild funds will pay ("refuse" for a
--- guild that pays nothing and repairs nothing), lag = the game's delay on every answer, closeAt, reopenAt, quiet.
+-- guild that pays nothing and repairs nothing), lag = the game's delay on every answer, closeAt, reopenAt, quiet,
+-- handSale = the coin of something the player sells by hand after 1 second.
 local function Visit(world)
 	now, queue = 0, {}
 	client.ClearFrames()
@@ -85,6 +86,12 @@ local function Visit(world)
 	local said = {}
 	ns.toolkit.Say = function(_, _, line, ...) said[#said + 1] = line.report:format(...) end
 	client.Fire("MERCHANT_SHOW")
+	if world.handSale then
+		After(1, function()
+			world.money = world.money + world.handSale
+			client.Fire("PLAYER_MONEY")
+		end)
+	end
 	if world.closeAt then
 		Run(world.closeAt)
 		open = false
@@ -106,6 +113,8 @@ describe("a vendor visit", function()
 		{ "repairs past junk that never sells", { money = 500, cost = 200, junk = { 0 } }, "Repaired your gear for 200c!", "purse", 300 },
 		{ "repairs from the sale past junk that never sells", { money = 0, cost = 200, junk = { 250, 0 } },
 			"Sold your junk for 250c! Repaired your gear for 200c!", "purse", 50 },
+		-- The coin of anything sold by hand was called junk's.
+		{ "says nothing of a hand sale while junk never sells", { money = 0, junk = { 0 }, handSale = 20 }, "", "", 20 },
 		-- The junk count reached 0 before the coin, so a repair the sale could pay was refused.
 		{ "waits for the junk's coin", { money = 0, cost = 200, junk = { 100, 100, 100 } },
 			"Sold your junk for 300c! Repaired your gear for 200c!", "purse", 100 },

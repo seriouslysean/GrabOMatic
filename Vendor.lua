@@ -22,9 +22,11 @@ local function RepairCost()
 end
 
 -- The sale's coin, counted from the purse: the price of every item Blizzard's Sell All Junk really sold, from any bag.
--- A repair paid during the sale is added back.
+-- A repair paid during the sale is added back. Until the junk count drops the purse's gain is something else, sold by hand.
 local function Sold()
-	return visit.sold or math.max(0, GetMoney() - visit.startMoney + (visit.mended and visit.cost or 0))
+	if visit.sold then return visit.sold end
+	if C_MerchantFrame.GetNumJunkItems() >= visit.junk then return 0 end
+	return math.max(0, GetMoney() - visit.startMoney + (visit.mended and visit.cost or 0))
 end
 
 -- What the guild paid: the part of the cost the purse did not lose.
@@ -124,8 +126,8 @@ end, LOOK_SECONDS, "vendor look")
 
 function Start()
 	if not ns.charDB.enabled then return end
-	visit = { startMoney = GetMoney(), looks = 0 }
 	local junk = ns.charDB.sellJunk and C_MerchantFrame.IsSellAllJunkEnabled() and C_MerchantFrame.GetNumJunkItems() or 0
+	visit = { startMoney = GetMoney(), junk = junk, looks = 0 }
 	if junk == 0 then return NextStep() end
 	visit.selling = true
 	ns.module.log.working("sell", "junk", junk, "money", visit.startMoney)
