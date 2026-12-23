@@ -18,7 +18,7 @@ function ns.InitSettings()
 				tooltip = L["Automatically repair all your gear when you visit a vendor who can repair."] },
 			{ kind = "checkbox", key = "guildRepair", under = "repair", label = GUILDCONTROL_OPTION15, default = false,
 				tooltip = L["Use guild funds for repairs before your own gold."] },
-			{ kind = "checkbox", key = "chatAlerts", label = L["Show Chat Alerts"], default = true,
+			{ kind = "checkbox", key = "chatAlerts", under = "enabled", label = L["Show Chat Alerts"], default = true,
 				tooltip = L["Display a message in chat when your junk is sold, your gear is repaired or you can't afford repairs."] },
 		} },
 	})
