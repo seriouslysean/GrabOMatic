@@ -23,9 +23,10 @@ end
 
 -- The sale's coin, counted from the purse: the price of every item Blizzard's Sell All Junk really sold, from any bag.
 -- A repair paid during the sale is added back. Until the junk count drops the purse's gain is something else, sold by hand.
+-- A closed window may stop the count, so the purse alone decides from then on.
 local function Sold()
 	if visit.sold then return visit.sold end
-	if C_MerchantFrame.GetNumJunkItems() >= visit.junk then return 0 end
+	if not visit.closed and C_MerchantFrame.GetNumJunkItems() >= visit.junk then return 0 end
 	return math.max(0, GetMoney() - visit.startMoney + (visit.mended and visit.cost or 0))
 end
 

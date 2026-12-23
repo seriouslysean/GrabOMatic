@@ -130,6 +130,8 @@ describe("a vendor visit", function()
 		{ "says so when nobody can pay", { money = 100, cost = 200, guild = "refuse" }, "Not enough coin for the 200c repair!", "", 100 },
 		{ "counts what sold before an early close", { money = 0, cost = 200, junk = { 100, 100 }, closeAt = 0.3 },
 			"Sold your junk for 200c!", "", 200 },
+		-- The count may stop with the window, and the sale still due was never named.
+		{ "counts a sale answered after the close", { money = 0, junk = { 100 }, lag = 0.1, closeAt = 0.15 }, "Sold your junk for 100c!", "", 100 },
 		-- A window closed before the game answered ended the visit, and the coin was never named.
 		{ "counts a repair answered after the close", { money = 500, cost = 200, lag = 0.5, closeAt = 0.1 },
 			"Repaired your gear for 200c!", "purse", 300 },
