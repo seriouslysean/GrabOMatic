@@ -19,13 +19,12 @@ Bags full of junk and armor falling apart? Grab-o-Matic sells the junk and repai
 
 ## Settings
 
+- **Character Specific Settings** lets one character keep its own settings
 - **Enable Grab-o-Matic** turns selling and repairing on or off
   - **Sell All Junk Items** sells your junk when a vendor opens. Sold junk can't be bought back
   - **Repair All Items** repairs your gear at a vendor that repairs
     - **Guild Bank Repair** pays for repairs from guild funds first, then from your gold
 - **Show Chat Alerts** shows a message in chat when your junk is sold or your gear is repaired
-
-Each character keeps its own settings.
 
 ## Install
 

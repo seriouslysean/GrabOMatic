@@ -7,7 +7,7 @@ ns.commands = {}
 function ns.InitSettings()
 	local toolkit = ns.toolkit
 	local module = toolkit:RegisterModule(addonName)
-	toolkit:BuildOptions(module, ns.charDB, {
+	toolkit:BuildOptions(module, ns.options, {
 		-- The whole-module switch leads with no heading; the labels below are the merchant window's and the guild's own.
 		{ place = "lead", rows = {
 			{ kind = "checkbox", key = "enabled", label = L["Enable Grab-o-Matic"], default = true,

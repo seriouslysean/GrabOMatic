@@ -17,7 +17,7 @@ end
 
 -- What the repair costs now, 0 when it is off, done or not offered here.
 local function RepairCost()
-	if not (ns.charDB.repair and CanMerchantRepair()) then return 0 end
+	if not (ns.options.repair and CanMerchantRepair()) then return 0 end
 	local cost, canRepair = GetRepairAllCost()
 	return canRepair and cost or 0
 end
@@ -48,7 +48,7 @@ local function RepairOutcome()
 end
 
 local function Speak()
-	if not ns.charDB.chatAlerts then return end
+	if not ns.options.chatAlerts then return end
 	local voice, sold = ns.voice, Sold()
 	local key, first, second = RepairOutcome()
 	if sold > 0 and key then
@@ -103,7 +103,7 @@ local function NextStep()
 	visit.sold, visit.selling = Sold(), false
 	local cost = not (visit.closed or visit.mended) and RepairCost() or 0
 	if cost > 0 then
-		if not visit.asked and ns.charDB.guildRepair and CanGuildBankRepair() then return Repair(cost, true) end
+		if not visit.asked and ns.options.guildRepair and CanGuildBankRepair() then return Repair(cost, true) end
 		if GetMoney() < cost then
 			visit.short = cost
 		elseif not visit.askedPurse then
@@ -127,8 +127,8 @@ Look, StopLooking = toolkit:Coalesce(ns.module, function()
 end, LOOK_SECONDS, "vendor look")
 
 function Start()
-	if not ns.charDB.enabled then return end
-	local junk = ns.charDB.sellJunk and C_MerchantFrame.IsSellAllJunkEnabled() and C_MerchantFrame.GetNumJunkItems() or 0
+	if not ns.options.enabled then return end
+	local junk = ns.options.sellJunk and C_MerchantFrame.IsSellAllJunkEnabled() and C_MerchantFrame.GetNumJunkItems() or 0
 	visit = { startMoney = GetMoney(), junk = junk, looks = 0 }
 	if junk == 0 then return NextStep() end
 	visit.selling = true
@@ -138,7 +138,7 @@ function Start()
 	Look()
 	-- The repair waits for the junk's coin only when it needs it. Guild funds wait too, so the purse shows who paid.
 	local cost = RepairCost()
-	if cost > 0 and visit.startMoney >= cost and not (ns.charDB.guildRepair and CanGuildBankRepair()) then
+	if cost > 0 and visit.startMoney >= cost and not (ns.options.guildRepair and CanGuildBankRepair()) then
 		visit.askedPurse = true
 		Repair(cost, false)
 	end

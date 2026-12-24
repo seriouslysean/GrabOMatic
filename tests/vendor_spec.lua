@@ -84,7 +84,7 @@ local function Visit(world)
 		if line ~= "" and not line:find("^#") then assert(loadfile((line:gsub("\\", "/"))))(ADDON, ns) end
 	end
 	client.unset[ADDON .. "DB"], client.unset[ADDON .. "CharDB"] = nil, nil
-	ns.charDB = { enabled = true, sellJunk = true, repair = true, guildRepair = world.guild ~= nil, chatAlerts = world.quiet ~= true }
+	ns.options = { enabled = true, sellJunk = true, repair = true, guildRepair = world.guild ~= nil, chatAlerts = world.quiet ~= true }
 	local said = {}
 	ns.toolkit.Say = function(_, _, line, ...)
 		local text = line.report:format(...)
