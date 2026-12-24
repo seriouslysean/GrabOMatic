@@ -13,4 +13,6 @@ ignore:
   - scripts
   - tests
   - tools
+  - Troubleshooting.lua
+  - Libs/JigBoltgripToolkit/Share.lua
   - Libs/JigBoltgripToolkit/tests

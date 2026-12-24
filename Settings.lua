@@ -7,11 +7,19 @@ ns.commands = {}
 function ns.InitSettings()
 	local toolkit = ns.toolkit
 	local module = toolkit:RegisterModule(addonName)
-	toolkit:BuildOptions(module, ns.db, {
-		{ heading = GENERAL, place = "features", rows = {
-			-- The tooltip says what Off stops, never the label again (toolkit docs/options.md, "Tooltips").
+	toolkit:BuildOptions(module, ns.options, {
+		-- The whole-module switch leads with no heading; the labels below are the merchant window's and the guild's own.
+		{ place = "lead", rows = {
 			{ kind = "checkbox", key = "enabled", label = L["Enable Grab-o-Matic"], default = true,
-				tooltip = L["Turns Grab-o-Matic on or off."] },
+				tooltip = L["Automatically sell your junk and repair your gear when you visit a vendor."] },
+			{ kind = "checkbox", key = "sellJunk", under = "enabled", label = SELL_ALL_JUNK_ITEMS, default = true,
+				tooltip = L["Automatically sell your junk when you visit a vendor. You will not be able to buy it back."] },
+			{ kind = "checkbox", key = "repair", under = "enabled", label = REPAIR_ALL_ITEMS, default = true,
+				tooltip = L["Automatically repair all your gear when you visit a vendor who can repair."] },
+			{ kind = "checkbox", key = "guildRepair", under = "repair", label = GUILDCONTROL_OPTION15, default = false,
+				tooltip = L["Use guild funds for repairs before your own gold."] },
+			{ kind = "checkbox", key = "chatAlerts", under = "enabled", label = L["Show Chat Alerts"], default = true,
+				tooltip = L["Display a message in chat when your junk is sold, your gear is repaired or you can't afford repairs."] },
 		} },
 	})
 	toolkit:RegisterCommands(module, ns.commands)
