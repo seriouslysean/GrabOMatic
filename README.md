@@ -12,9 +12,10 @@ Bags full of junk and armor falling apart? Grab-o-Matic sells the junk and repai
 
 ## Features
 
-- Sells your junk when you open a vendor, the same items as the vendor's Sell All Junk button
-- Repairs all your gear at a vendor that repairs, with the junk's coin if you need it
-- Can pay for repairs from guild funds first
+- Sells your junk when you visit a vendor
+- Repairs your gear
+- Can use guild funds for repairs
+- Works with a controller
 
 ## Settings
 
