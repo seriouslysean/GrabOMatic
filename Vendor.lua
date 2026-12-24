@@ -168,7 +168,10 @@ end
 function handlers.UPDATE_INVENTORY_DURABILITY()
 	if not (visit and visit.asked) then return end
 	visit.moved = true
-	visit.mended = RepairCost() == 0
+	local mended = RepairCost() == 0
+	-- Blizzard's repair buttons play this as they are clicked; here nobody clicks, so it waits for the repair.
+	if mended and not visit.mended then PlaySound(SOUNDKIT.ITEM_REPAIR) end
+	visit.mended = mended
 end
 
 -- A window closed early starts nothing more; the answers already on their way are still counted.

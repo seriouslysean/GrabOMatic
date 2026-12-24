@@ -38,7 +38,9 @@ local function Visit(world)
 	client.ClearFrames()
 	client.errors = {}
 	local open, cost, junk = true, world.cost or 0, #(world.junk or {})
-	local repairs, lag = {}, world.lag or 0
+	local repairs, lag, sounds = {}, world.lag or 0, 0
+	rawset(_G, "SOUNDKIT", { ITEM_REPAIR = 7994 })
+	rawset(_G, "PlaySound", function(kit) if kit == 7994 then sounds = sounds + 1 end end)
 	rawset(_G, "GetTime", function() return now end)
 	rawset(_G, "C_Timer", { After = After })
 	rawset(_G, "GetMoney", function() return world.money end)
@@ -104,7 +106,7 @@ local function Visit(world)
 	end
 	Run(10)
 	assert.same({}, client.errors)
-	return table.concat(said, " | "), table.concat(repairs, ","), world.money
+	return table.concat(said, " | "), table.concat(repairs, ","), world.money, sounds
 end
 
 describe("a vendor visit", function()
@@ -142,8 +144,10 @@ describe("a vendor visit", function()
 		{ "stays silent with Show Chat Alerts off", { money = 500, cost = 200, quiet = true }, "", "purse", 300 },
 	}) do
 		it(case[1], function()
-			local said, repairs, money = Visit(case[2])
+			local said, repairs, money, sounds = Visit(case[2])
 			assert.same({ case[3], case[4], case[5] }, { said, repairs, money })
+			-- A repair the game refused must not sound like one.
+			assert.equal(repairs == "" and 0 or 1, sounds)
 		end)
 	end
 end)
