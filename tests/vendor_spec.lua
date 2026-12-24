@@ -117,6 +117,9 @@ describe("a vendor visit", function()
 			"Sold your junk for 250c! Repaired your gear for 200c!", "purse", 50 },
 		-- The coin of anything sold by hand was called junk's.
 		{ "says nothing of a hand sale while junk never sells", { money = 0, junk = { 0 }, handSale = 20 }, "", "", 20 },
+		{ "says nothing of a hand sale when the window then closes", { money = 0, junk = { 0 }, handSale = 20, closeAt = 1.2 }, "", "", 20 },
+		{ "counts only the junk after a hand sale and a close", { money = 500, cost = 200, junk = { 100 }, lag = 1.2, handSale = 20, closeAt = 1.25 },
+			"Sold your junk for 100c! Repaired your gear for 200c!", "purse", 420 },
 		-- The junk count reached 0 before the coin, so a repair the sale could pay was refused.
 		{ "waits for the junk's coin", { money = 0, cost = 200, junk = { 100, 100, 100 } },
 			"Sold your junk for 300c! Repaired your gear for 200c!", "purse", 100 },

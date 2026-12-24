@@ -178,6 +178,10 @@ end
 function handlers.MERCHANT_CLOSED()
 	if not visit then return end
 	if visit.selling and not visit.closed then ns.module.log.working("closed mid sale", "money", (GetMoney())) end
+	-- What the purse gained before the count dropped was sold by hand, so the sale is counted from here.
+	if visit.selling and not visit.closed and C_MerchantFrame.GetNumJunkItems() >= visit.junk then
+		visit.startMoney = GetMoney() + (visit.mended and visit.cost or 0)
+	end
 	visit.closed, visit.reopened = true, nil
 end
 
