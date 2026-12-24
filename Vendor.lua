@@ -10,8 +10,9 @@ local PATIENT_LOOKS = 5
 
 local visit, frame
 
+-- |W keeps an amount and its coin on one row of the chat window, as Blizzard's bag does (ContainerFrame.lua).
 local function Money(amount)
-	return GetMoneyString(amount, true)
+	return "|W" .. GetMoneyString(amount, true) .. "|w"
 end
 
 -- What the repair costs now, 0 when it is off, done or not offered here.

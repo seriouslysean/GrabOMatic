@@ -86,7 +86,12 @@ local function Visit(world)
 	client.unset[ADDON .. "DB"], client.unset[ADDON .. "CharDB"] = nil, nil
 	ns.charDB = { enabled = true, sellJunk = true, repair = true, guildRepair = world.guild ~= nil, chatAlerts = world.quiet ~= true }
 	local said = {}
-	ns.toolkit.Say = function(_, _, line, ...) said[#said + 1] = line.report:format(...) end
+	ns.toolkit.Say = function(_, _, line, ...)
+		local text = line.report:format(...)
+		-- The chat window broke the row between a number and its coin, so every amount must be one unbroken piece.
+		assert.is_nil(text:gsub("|W%d+c|w", ""):find("%dc"))
+		said[#said + 1] = text:gsub("|W(%d+c)|w", "%1")
+	end
 	client.Fire("MERCHANT_SHOW")
 	if world.handSale then
 		After(1, function()

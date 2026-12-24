@@ -4,7 +4,7 @@
 
 - On `MERCHANT_SHOW`, sell the junk, repair, then say one line.
 - Repair at once when the purse already covers it. Wait for the junk's coin only when the repair needs it, or when guild funds are asked, so the purse shows who paid.
-- Junk sells through `C_MerchantFrame.SellAllJunkItems`, Blizzard's Sell All Junk, with no cap. Whether it skips a bag with Sell Junk turned off is still open ("Open in game").
+- Junk sells through `C_MerchantFrame.SellAllJunkItems`, Blizzard's Sell All Junk, with no cap. It skips a bag with Sell Junk turned off in its menu (Deck, 2026-12-24, build 71619).
 - The game answers a sale and a repair late, one event at a time. Look every 0.4 seconds; a step is over when a whole look saw no `PLAYER_MONEY` or `UPDATE_INVENTORY_DURABILITY`. A step with no answer at all gets five looks, so junk that never sells can't hold the repair.
 - Listen for those two events only while an answer is due.
 - The sale's value is the purse's gain since the window opened, with a repair paid meanwhile added back. It counts every bag and needs no item data loaded. It is 0 until the junk count drops, so something sold by hand while junk with no price is in the bags is not called junk. A closed window may stop that count, so the purse alone decides from then on, counted from the close when the junk had not dropped yet.
@@ -13,7 +13,7 @@
 - With Guild Bank Repair on, call `RepairAllItems(true)` whenever `CanGuildBankRepair()`, as Blizzard's guild button does. Never decide from `GetGuildBankMoney()`: it reads 0 until the guild bank has been opened (warcraft.wiki.gg). The guild's share is the part of the cost the purse did not lose.
 - When the guild leaves a repair undone, pay from the purse. When the purse can't, repair nothing and say so.
 - A window closed early starts nothing more. The line counts the answers already on their way. A vendor opened again meanwhile waits for them.
-- Sell All Junk tested on the Deck, 2026-12-21, build 71542: one junk item sold and a 2s 44c repair paid from addon code, no block.
+- Sell All Junk tested on the Deck, 2026-12-21, build 71542: one junk item sold and a 2s 44c repair paid from addon code, no block. On build 71619, 2026-12-23, 15 junk items sold in one visit and their coin came as one `PLAYER_MONEY`.
 
 ## Departs from Blizzard
 
@@ -36,6 +36,5 @@
 ## Open in game
 
 - Whether `RepairAllItems(true)` from addon code repairs with guild funds, and what a refusal looks like.
-- Whether the server ever leaves more than 0.4 seconds between two sales (`gap_s` in the `sale progress` lines, 15 or more junk items).
+- Whether `|W` keeps an amount and its coin on one row in the chat window.
 - Whether one gray with no value stops Sell All Junk on Forever (Stanzilla/WoWUIBugs#488). The repair runs either way.
-- Whether Sell All Junk skips a bag with Sell Junk turned off in its menu.
