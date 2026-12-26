@@ -8,6 +8,7 @@ Options save on the account, in `GrabOMaticDB`, beside the log. A character with
 | `sellJunk` | on | Sell your junk when a vendor opens |
 | `repair` | on | Repair all gear at a vendor that repairs |
 | `guildRepair` | off | Guild funds pay first |
+| `rewardCoin` | on | Mark the quest reward that sells for the most |
 | `chatAlerts` | on | Say what was sold and repaired |
 
 - `GrabOMaticCharDB.characterSettings`: off by default. On uses this character's `settings`.
