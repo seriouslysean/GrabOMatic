@@ -34,7 +34,7 @@
 - Blizzard stops `CURRENCY_DISPLAY_UPDATE` on the same window as a vendor closes (`MerchantFrame_MerchantClosed`).
 - Use the window's own `OnShow` and `OnHide`, not the vendor events, so no bag change falls between. Its `OnShow` draws it before our hook runs, so nothing missed while closed is lost.
 - Start `UNIT_INVENTORY_CHANGED` again for the player only, as Blizzard does.
-- Leave the window alone with Enable Grab-o-Matic off.
+- Stop nothing with Enable Grab-o-Matic off. A change of it made while the window is closed counts from the next vendor on, and the window hears both events there either way.
 - Change no field of the window, so the tab it was left on stays as it is.
 
 ## Departs from Blizzard
@@ -54,6 +54,7 @@
   - The toolkit sets a newer version's save aside and runs on the defaults, and selling is on by default.
   - No version can cause it yet. The first change of the save's number makes it real, for a player who then goes back a version.
   - The fix then: sell nothing while `ns.module.savedHeld`.
+- A newly learned heirloom still redraws the closed vendor window (`HEIRLOOMS_UPDATED`, `MerchantFrame.lua`, `MerchantFrame_OnEvent`), and left on Buyback that moves the cursor. Build 71619 has no table of heirlooms to learn (`Heirloom`, wago.tools). A client that has one makes it real, and the fix is to stop that event too.
 
 ## Open in game
 

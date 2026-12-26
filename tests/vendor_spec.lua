@@ -172,16 +172,22 @@ describe("the vendor window", function()
 		local window = CreateFrame("Frame")
 		function window:RegisterUnitEvent(event, unit) self.events[event] = unit end
 		function window:IsEventRegistered(event) return self.events[event] ~= nil end
-		window:SetScript("OnShow", function() end)
-		window:SetScript("OnHide", function() end)
+		-- Blizzard's own two, which fill the window and close the bags, must still run.
+		local own = {}
+		window:SetScript("OnShow", function() own[#own + 1] = "show" end)
+		window:SetScript("OnHide", function() own[#own + 1] = "hide" end)
 		window:RegisterEvent("BAG_UPDATE")
 		window:RegisterUnitEvent("UNIT_INVENTORY_CHANGED", "player")
 		rawset(_G, "MerchantFrame", window)
-		Load().options = { enabled = true }
+		local ns = Load()
+		ns.options = { enabled = true }
 		window.scripts.OnShow(window)
 		window.scripts.OnHide(window)
 		assert.same({}, window.events)
+		-- Turned off meanwhile, the next vendor's window must still hear them.
+		ns.options.enabled = false
 		window.scripts.OnShow(window)
 		assert.same({ BAG_UPDATE = true, UNIT_INVENTORY_CHANGED = "player" }, window.events)
+		assert.same({ "show", "hide", "show" }, own)
 	end)
 end)
