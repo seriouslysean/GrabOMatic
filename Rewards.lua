@@ -71,15 +71,18 @@ local function Best(buttons)
 	return most > least and most or nil, worth
 end
 
--- Writes a line in a working build only when it differs from the last, as Blizzard redraws a window again and again.
+-- Writes a line in a working build only when it differs from the last, as Blizzard redraws a window again and again. A quest
+-- with no choice gets one too: `offered` is the game's own count, so a choice this file missed shows as fewer `choices`.
 local lastLine
 local function LogRewards(worth, best, waiting)
 	local list, questLog = table.concat(worth, ","), QuestInfoFrame.questLog == true
-	local line = table.concat({ list, tostring(best), tostring(waiting), tostring(questLog) }, " ")
+	local questID = questLog and C_QuestLog.GetSelectedQuest() or GetQuestID()
+	local offered = questLog and GetNumQuestLogChoices(questID, true) or GetNumQuestChoices()
+	local line = table.concat({ tostring(questID), offered, list, tostring(best), tostring(waiting), tostring(questLog) }, " ")
 	if line == lastLine then return end
 	lastLine = line
-	ns.module.log.working("reward coin", "choices", #worth, "worth", list, "best", best, "marked", best ~= nil, "waiting", waiting,
-		"quest_log", questLog)
+	ns.module.log.working("reward coin", "quest", questID, "offered", offered, "choices", #worth, "worth", list, "best", best,
+		"marked", best ~= nil, "waiting", waiting, "quest_log", questLog)
 end
 
 local waitingFor -- the item whose price is still to come
@@ -92,7 +95,7 @@ local function MarkRewards()
 	waitingFor = nil
 	if ns.options.enabled and ns.options.rewardCoin then
 		best, worth, waitingFor = Best(buttons)
-		if ns.module.log.WORKING and (waitingFor or #worth > 1) then LogRewards(worth, best, waitingFor) end
+		if ns.module.log.WORKING then LogRewards(worth, best, waitingFor) end
 	end
 	for index, button in ipairs(buttons) do
 		SetCoin(button, best ~= nil and worth[index] == best)
