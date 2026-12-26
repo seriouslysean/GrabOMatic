@@ -30,6 +30,16 @@ local function Run(seconds)
 	now = stop
 end
 
+local function Load()
+	local ns = {}
+	client.unset[ADDON .. "DB"], client.unset[ADDON .. "CharDB"] = true, true
+	for line in io.lines(ADDON .. ".toc") do
+		if line ~= "" and not line:find("^#") then assert(loadfile((line:gsub("\\", "/"))))(ADDON, ns) end
+	end
+	client.unset[ADDON .. "DB"], client.unset[ADDON .. "CharDB"] = nil, nil
+	return ns
+end
+
 -- One visit. world: money, cost, junk = { price, ... } (0 never sells), guild = what guild funds will pay ("refuse" for a
 -- guild that pays nothing and repairs nothing), lag = the game's delay on every answer, closeAt, reopenAt, quiet,
 -- handSale = the coin of something the player sells by hand after 1 second.
@@ -78,12 +88,7 @@ local function Visit(world)
 			end
 		end,
 	})
-	local ns = {}
-	client.unset[ADDON .. "DB"], client.unset[ADDON .. "CharDB"] = true, true
-	for line in io.lines(ADDON .. ".toc") do
-		if line ~= "" and not line:find("^#") then assert(loadfile((line:gsub("\\", "/"))))(ADDON, ns) end
-	end
-	client.unset[ADDON .. "DB"], client.unset[ADDON .. "CharDB"] = nil, nil
+	local ns = Load()
 	ns.options = { enabled = true, sellJunk = true, repair = true, guildRepair = world.guild ~= nil, chatAlerts = world.quiet ~= true }
 	local said = {}
 	ns.toolkit.Say = function(_, _, line, ...)
@@ -158,4 +163,25 @@ describe("a vendor visit", function()
 			assert.equal(repairs == "" and 0 or 1, sounds)
 		end)
 	end
+end)
+
+describe("the vendor window", function()
+	-- Deck, on a controller: left on Buyback and closed, it put the cursor on the backpack's icon with every bag change.
+	it("hears the bags only while it is open", function()
+		client.ClearFrames()
+		local window = CreateFrame("Frame")
+		function window:RegisterUnitEvent(event, unit) self.events[event] = unit end
+		function window:IsEventRegistered(event) return self.events[event] ~= nil end
+		window:SetScript("OnShow", function() end)
+		window:SetScript("OnHide", function() end)
+		window:RegisterEvent("BAG_UPDATE")
+		window:RegisterUnitEvent("UNIT_INVENTORY_CHANGED", "player")
+		rawset(_G, "MerchantFrame", window)
+		Load().options = { enabled = true }
+		window.scripts.OnShow(window)
+		window.scripts.OnHide(window)
+		assert.same({}, window.events)
+		window.scripts.OnShow(window)
+		assert.same({ BAG_UPDATE = true, UNIT_INVENTORY_CHANGED = "player" }, window.events)
+	end)
 end)
