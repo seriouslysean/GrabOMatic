@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.1.0-beta.1 (2026-12-27)
 
 ### Added
 
@@ -9,6 +9,6 @@
 - Use guild funds for repairs before your own gold, with Guild Bank Repair (off by default)
 - Display a coin on the quest reward with the highest sell price when you can choose between rewards
 - See in chat what was sold and repaired, or turn it off with Show Chat Alerts
-- Choose the options for each character
+- Keep one character's options its own, with Character Specific Settings in Options
 - Add an addon menu entry
 - Keep a log for bug reports

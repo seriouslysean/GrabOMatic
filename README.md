@@ -20,6 +20,8 @@ Bags full of junk and armor falling apart? Grab-o-Matic sells the junk and repai
 
 ## Settings
 
+You'll find these under AddOns, in Jig Boltgrip's Toolkit.
+
 - **Character Specific Settings** lets one character keep its own settings
 - **Enable Grab-o-Matic** turns selling, repairing and the reward coin on or off
   - **Sell All Junk Items** sells your junk when a vendor opens. Sold junk can't be bought back
@@ -38,4 +40,4 @@ Open an issue on [GitHub](https://github.com/seriouslysean/GrabOMatic/issues) an
 
 `_forever_\WTF\Account\<account>\SavedVariables\GrabOMatic.lua`
 
-Part of [Jig Boltgrip's Toolkit](https://github.com/seriouslysean/JigBoltgripToolkit).
+Grab-o-Matic is a World of Warcraft Forever addon for selling junk and repairing gear at a vendor, part of [Jig Boltgrip's Toolkit](https://github.com/seriouslysean/JigBoltgripToolkit).
