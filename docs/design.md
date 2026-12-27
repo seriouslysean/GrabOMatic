@@ -27,6 +27,16 @@
 - Mark nothing until the game has every price, so the coin never moves from one reward to another.
 - The counts are from cmangos/classic-db z2815, for quests whose rewards are all in Forever's item table (build 71619), priced from that table. Quests that are new in Forever are not in it.
 
+## Closed vendor window
+
+- Stop Blizzard's vendor window hearing `BAG_UPDATE` and `UNIT_INVENTORY_CHANGED` as it hides, and start both again as it shows.
+- It hears them from load on and redraws while closed. Left on Buyback, each redraw calls `SmartNavigation:SelectTopLeftButton()`, which moves the controller's cursor in whatever window has it (`Blizzard_UIPanels_Game/Mainline/MerchantFrame.lua`, `MerchantFrame_UpdateBuybackInfo`). Seen on the Deck, 2026-12-26, build 71619: the cursor went to the backpack's icon after each of three disenchants.
+- Blizzard stops `CURRENCY_DISPLAY_UPDATE` on the same window as a vendor closes (`MerchantFrame_MerchantClosed`).
+- Use the window's own `OnShow` and `OnHide`, not the vendor events, so no bag change falls between. Its `OnShow` draws it before our hook runs, so nothing missed while closed is lost.
+- Start `UNIT_INVENTORY_CHANGED` again for the player only, as Blizzard does.
+- Stop nothing with Enable Grab-o-Matic off. A change of it made while the window is closed counts from the next vendor on, and the window hears both events there either way.
+- Change no field of the window, so the tab it was left on stays as it is.
+
 ## Departs from Blizzard
 
 - Sell All Junk with no question.
@@ -44,6 +54,7 @@
   - The toolkit sets a newer version's save aside and runs on the defaults, and selling is on by default.
   - No version can cause it yet. The first change of the save's number makes it real, for a player who then goes back a version.
   - The fix then: sell nothing while `ns.module.savedHeld`.
+- A newly learned heirloom still redraws the closed vendor window (`HEIRLOOMS_UPDATED`, `MerchantFrame.lua`, `MerchantFrame_OnEvent`), and left on Buyback that moves the cursor. Build 71619 has no table of heirlooms to learn (`Heirloom`, wago.tools). A client that has one makes it real, and the fix is to stop that event too.
 
 ## Open in game
 
@@ -51,3 +62,4 @@
 - Whether `|W` keeps an amount and its coin on one row in the chat window.
 - Whether one gray with no value stops Sell All Junk on Forever (Stanzilla/WoWUIBugs#488). The repair runs either way.
 - Whether the coin shows beside Transmogocle's mark at a quest giver and in the quest log, with a mouse and with a controller.
+- Whether the vendor window stays free of taint after its events are stopped and started from addon code.
