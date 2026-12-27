@@ -23,6 +23,7 @@ Locales\enUS.lua
 Core.lua
 Voice.lua
 Vendor.lua
+Rewards.lua
 Settings.lua
 #@debug@
 Troubleshooting.lua

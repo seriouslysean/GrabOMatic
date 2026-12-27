@@ -73,6 +73,7 @@ This module has no rules of its own yet.
 - `Core.lua` names the module to the toolkit and loads the saved data.
 - `Voice.lua` holds the chat lines and when each is said.
 - `Vendor.lua` sells the junk and repairs at a vendor.
+- `Rewards.lua` puts a coin on the quest reward that sells for the most.
 - `Settings.lua` holds the options page and the chat commands.
 - `Troubleshooting.lua` holds the questions the log lines answer. Only a checkout or a test copy loads it.
 - `Locales/enUS.lua` holds every word a player sees.

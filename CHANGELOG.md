@@ -7,6 +7,7 @@
 - Sell your junk automatically when you visit a vendor
 - Repair all your gear automatically when you visit a vendor who can repair
 - Use guild funds for repairs before your own gold, with Guild Bank Repair (off by default)
+- Display a coin on the quest reward with the highest sell price when you can choose between rewards
 - See in chat what was sold and repaired, or turn it off with Show Chat Alerts
 - Choose the options for each character
 - Add an addon menu entry

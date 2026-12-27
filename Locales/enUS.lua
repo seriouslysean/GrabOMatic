@@ -1,10 +1,12 @@
 local addonName = ...
 local L = LibStub("AceLocale-3.0"):NewLocale(addonName, "enUS", true)
 L["Enable Grab-o-Matic"] = true
-L["Automatically sell your junk and repair your gear when you visit a vendor."] = true
+L["Automatically sell your junk and repair your gear when you visit a vendor. Also mark the best quest reward to sell."] = true
 L["Automatically sell your junk when you visit a vendor. You will not be able to buy it back."] = true
 L["Automatically repair all your gear when you visit a vendor who can repair."] = true
 L["Use guild funds for repairs before your own gold."] = true
+L["Mark Highest Sell Price"] = true
+L["Display a coin on the quest reward with the highest sell price when you can choose between rewards."] = true
 L["Show Chat Alerts"] = true
 L["Display a message in chat when your junk is sold, your gear is repaired or you can't afford repairs."] = true
 

@@ -6,11 +6,11 @@ ns.L = LibStub("AceLocale-3.0"):GetLocale(addonName)
 -- is the one whose color the name takes in chat.
 ns.module = ns.toolkit:NewModule(addonName, "WARRIOR", "grabomatic")
 
--- What a report of a wrong sale or repair needs (toolkit docs/rules.md, "Builds for players").
+-- What a report of a wrong sale, repair or coin needs (toolkit docs/rules.md, "Builds for players").
 function ns.module.state()
 	local db = ns.options
 	return "enabled", db.enabled, "sell_junk", db.sellJunk, "repair", db.repair, "guild_repair", db.guildRepair,
-		"chat_alerts", db.chatAlerts
+		"reward_coin", db.rewardCoin, "chat_alerts", db.chatAlerts
 end
 
 -- Saved data is read here only, once the game has loaded it. The kit runs the migrations, one function per schema

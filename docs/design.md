@@ -15,6 +15,18 @@
 - A window closed early starts nothing more. The line counts the answers already on their way. A vendor opened again meanwhile waits for them.
 - Sell All Junk tested on the Deck, 2026-12-21, build 71542: one junk item sold and a 2s 44c repair paid from addon code, no block. On build 71619, 2026-12-23, 15 junk items sold in one visit and their coin came as one `PLAYER_MONEY`.
 
+## Quest reward coin
+
+- With two or more rewards to choose from, put a coin on the one a vendor pays the most for. It marks and never picks.
+- Use Blizzard's coins for an auctioneer, the `Auctioneer` atlas, which Recipe Vacuum shows for a vendor. Blizzard's single coin on an item in a bag, `bags-junkcoin`, means junk (`Blizzard_UIPanels_Game/Mainline/ContainerFrame.xml`, `JunkIcon`).
+- Draw it as Transmogocle draws its mark on the other top corner, at 14 px, 2 px over the corner, with a black outline. The quest log's icons are 30 px and a quest giver's 39 px (`Blizzard_ItemButton/Mainline/ItemButtonTemplate.xml`), so both marks fit on each.
+- Count the whole stack. It changes the answer in 3 of 460 quests with a choice.
+- When two or more pay the most, mark each. It happens in 5 of 460.
+- When every choice pays the same, or none has a price, mark none. It happens in 101 of 460.
+- A currency counts as 0, because no vendor buys it.
+- Mark nothing until the game has every price, so the coin never moves from one reward to another.
+- The counts are from cmangos/classic-db z2815, for quests whose rewards are all in Forever's item table (build 71619), priced from that table. Quests that are new in Forever are not in it.
+
 ## Departs from Blizzard
 
 - Sell All Junk with no question.
@@ -38,3 +50,4 @@
 - Whether `RepairAllItems(true)` from addon code repairs with guild funds, and what a refusal looks like.
 - Whether `|W` keeps an amount and its coin on one row in the chat window.
 - Whether one gray with no value stops Sell All Junk on Forever (Stanzilla/WoWUIBugs#488). The repair runs either way.
+- Whether the coin shows beside Transmogocle's mark at a quest giver and in the quest log, with a mouse and with a controller.
