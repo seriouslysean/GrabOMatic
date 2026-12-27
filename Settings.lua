@@ -11,7 +11,7 @@ function ns.InitSettings()
 		-- The whole-module switch leads with no heading; the labels below are the merchant window's and the guild's own.
 		{ place = "lead", rows = {
 			{ kind = "checkbox", key = "enabled", label = L["Enable Grab-o-Matic"], default = true,
-				tooltip = L["Automatically sell your junk and repair your gear when you visit a vendor."],
+				tooltip = L["Automatically sell your junk and repair your gear when you visit a vendor. Also mark the best quest reward to sell."],
 				onChange = ns.MarkRewards },
 			{ kind = "checkbox", key = "sellJunk", under = "enabled", label = SELL_ALL_JUNK_ITEMS, default = true,
 				tooltip = L["Automatically sell your junk when you visit a vendor. You will not be able to buy it back."] },

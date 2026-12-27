@@ -1,7 +1,7 @@
 local addonName = ...
 local L = LibStub("AceLocale-3.0"):NewLocale(addonName, "enUS", true)
 L["Enable Grab-o-Matic"] = true
-L["Automatically sell your junk and repair your gear when you visit a vendor."] = true
+L["Automatically sell your junk and repair your gear when you visit a vendor. Also mark the best quest reward to sell."] = true
 L["Automatically sell your junk when you visit a vendor. You will not be able to buy it back."] = true
 L["Automatically repair all your gear when you visit a vendor who can repair."] = true
 L["Use guild funds for repairs before your own gold."] = true
