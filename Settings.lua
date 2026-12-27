@@ -14,7 +14,7 @@ function ns.InitSettings()
 				tooltip = L["Automatically sell your junk and repair your gear when you visit a vendor. Also mark the best quest reward to sell."],
 				onChange = ns.MarkRewards },
 			{ kind = "checkbox", key = "sellJunk", under = "enabled", label = SELL_ALL_JUNK_ITEMS, default = true,
-				tooltip = L["Automatically sell your junk when you visit a vendor. You will not be able to buy it back."] },
+				tooltip = L["Automatically sell your junk when you visit a vendor. You will not be able to buy it back. To keep a junk item, put it in a bag with \"Sell Junk\" checked under \"Ignore this bag\"."] },
 			{ kind = "checkbox", key = "repair", under = "enabled", label = REPAIR_ALL_ITEMS, default = true,
 				tooltip = L["Automatically repair all your gear when you visit a vendor who can repair."] },
 			{ kind = "checkbox", key = "guildRepair", under = "repair", label = GUILDCONTROL_OPTION15, default = false,

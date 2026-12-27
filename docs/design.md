@@ -4,7 +4,7 @@
 
 - On `MERCHANT_SHOW`, sell the junk, repair, then say one line.
 - Repair at once when the purse already covers it. Wait for the junk's coin only when the repair needs it, or when guild funds are asked, so the purse shows who paid.
-- Junk sells through `C_MerchantFrame.SellAllJunkItems`, Blizzard's Sell All Junk, with no cap. It skips a bag with Sell Junk turned off in its menu (Deck, 2026-12-24, build 71619).
+- Junk sells through `C_MerchantFrame.SellAllJunkItems`, Blizzard's Sell All Junk, with no cap. It skips a bag with Sell Junk checked under "Ignore this bag" in its menu (Deck, 2026-12-24 and 2026-12-27, build 71619; `ContainerFrame.lua`, `BagSlotFlags.ExcludeJunkSell`).
 - The game answers a sale and a repair late, one event at a time. Look every 0.4 seconds; a step is over when a whole look saw no `PLAYER_MONEY` or `UPDATE_INVENTORY_DURABILITY`. A step with no answer at all gets five looks, so junk that never sells can't hold the repair.
 - Listen for those two events only while an answer is due.
 - The sale's value is the purse's gain since the window opened, with a repair paid meanwhile added back. It counts every bag and needs no item data loaded. It is 0 until the junk count drops, so something sold by hand while junk with no price is in the bags is not called junk. A closed window may stop that count, so the purse alone decides from then on, counted from the close when the junk had not dropped yet.
@@ -36,6 +36,7 @@
 - Start `UNIT_INVENTORY_CHANGED` again for the player only, as Blizzard does.
 - Stop nothing with Enable Grab-o-Matic off. A change of it made while the window is closed counts from the next vendor on, and the window hears both events there either way.
 - Change no field of the window, so the tab it was left on stays as it is.
+- No taint on the window's tab or items after its events were stopped and started, closed on either tab (Deck, 2026-12-26 and 2026-12-27, build 71619).
 
 ## Departs from Blizzard
 
@@ -62,4 +63,3 @@
 - Whether `|W` keeps an amount and its coin on one row in the chat window.
 - Whether one gray with no value stops Sell All Junk on Forever (Stanzilla/WoWUIBugs#488). The repair runs either way.
 - Whether the coin shows beside Transmogocle's mark at a quest giver and in the quest log, with a mouse and with a controller.
-- Whether the vendor window stays free of taint after its events are stopped and started from addon code.
