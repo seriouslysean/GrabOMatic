@@ -6,12 +6,21 @@ ns.L = LibStub("AceLocale-3.0"):GetLocale(addonName)
 -- is the one whose color the name takes in chat.
 ns.module = ns.toolkit:NewModule(addonName, "WARRIOR", "grabomatic")
 
+-- What a report of a wrong sale or repair needs (toolkit docs/rules.md, "Builds for players").
+function ns.module.state()
+	local db = ns.options
+	return "enabled", db.enabled, "sell_junk", db.sellJunk, "repair", db.repair, "guild_repair", db.guildRepair,
+		"chat_alerts", db.chatAlerts
+end
+
 -- Saved data is read here only, once the game has loaded it. The kit runs the migrations, one function per schema
 -- step, in order. InitSettings runs next, before anything reads an option. The game saves a checkbox's default as its row is
 -- made, and a choice's only once changed (toolkit docs/options.md, "Kit gaps"). `defaults` is for fields with no row.
 EventUtil.ContinueOnAddOnLoaded(addonName, function()
-	ns.db = ns.toolkit:LoadSaved(ns.module, addonName .. "DB", { schema = 1, migrations = {}, defaults = {} })
+	ns.db = ns.toolkit:LoadSaved(ns.module, addonName .. "DB", { schema = 1, migrations = {}, defaults = {},
+		character = addonName .. "CharDB" })
+	-- Every option is read here: the account's set, or this character's own once it has one.
+	ns.options = ns.toolkit:CharacterSettings(ns.module, ns.db)
 	ns.InitSettings()
-	-- Working builds only: the module's Troubleshooting.lua defines it inside its debug markers (toolkit docs/rules.md, "Working build").
-	if ns.StartWorkingLog then ns.StartWorkingLog() end
+	ns.toolkit:StartLog(ns.module, ns.db, {})
 end)

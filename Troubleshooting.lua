@@ -1,0 +1,7 @@
+-- The questions the log lines answer. Only a checkout or a test copy loads this file (toolkit docs/rules.md, "Development code").
+
+-- question sell: how many junk items did the sale start with, to read the gaps between sales against?
+-- question sale progress: does any gap between two sales pass the 0.4 seconds of a look?
+-- question settle: does an item the vendor won't take leave junk behind, and does the repair still run?
+-- question repair: does RepairAllItems from addon code repair, and what do the guild reads give at a merchant?
+-- question closed mid sale: how often does a window close before the sale finishes?

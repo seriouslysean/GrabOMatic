@@ -2,7 +2,7 @@
 
 ## Setup
 
-- Turn on the pre-push hook once per clone with `git config core.hooksPath .githooks`.
+- Turn on the pre-push hook once per clone with `git config core.hooksPath .githooks`, unless the machine's own pre-push hook already runs `scripts/check`.
 
 ## Checks
 
@@ -11,7 +11,7 @@
 ## Development commands
 
 - `/grabomatic help` lists them.
-- `/boltgrip log` shows each addon's run, `log all` shows every addon's lines, and `log clear` empties them. The log is written at `/reload` or logout.
+- `/boltgrip log` shows each addon's lines this session, `log all` the saved sessions too, and `log clear` empties them. The log is saved at `/reload` or logout.
 
 ## Release
 
