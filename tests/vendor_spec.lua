@@ -41,7 +41,7 @@ local function Load()
 end
 
 -- A made-up bag, for a level 40 druid wearing item level 40 everywhere. Each item: name, class and subclass, then only what its
--- case is about. never = the tooltip says this character can't equip the type. says = a line of its tooltip. trade = the group
+-- case is about. never = the tooltip says this character can't equip the type. says = a line of its tooltip. stat = the game's name for the stat in it. trade = the group
 -- can still trade it. enchanted = that line is an enchantment. eaten = what its use text adds to plain food's. refused = the vendor won't take it.
 local EQUIP_SLOT, TRADE_TIME = 21, 36
 local function StandInBag(world, isOpen)
@@ -78,6 +78,10 @@ local function StandInBag(world, isOpen)
 	})
 	rawset(_G, "C_Item", {
 		GetItemSpell = function(id) return "Food", id end,
+		GetItemStats = function(link)
+			local item = bag[tonumber(link:match("item:(%d+)"))]
+			return item.stat and { [item.stat] = 4, ITEM_MOD_INTELLECT_SHORT = 3 } or nil
+		end,
 		GetItemInfoInstant = function() return 1, "", "", "", 1, 2, world.pole and 20 or 5 end,
 		GetItemInfo = function(link)
 			local kind, slot = link:match("(%a+):(%d+)")
@@ -249,7 +253,9 @@ end)
 
 describe("old gear and food", function()
 	local function Food(name, count) return { name = name, class = { 0, 5 }, level = 15, count = count } end
-	local function Gear(name, level, says) return { name = name, class = { 4, 1 }, slot = "INVTYPE_WAIST", level = level, says = says } end
+	local function Gear(name, level, says, stat)
+		return { name = name, class = { 4, 1 }, slot = "INVTYPE_WAIST", level = level, says = says, stat = stat }
+	end
 	for _, case in ipairs({
 		-- The wardrobe's answer said a druid can use an axe, so it never sold.
 		{ "sells an axe a druid can never equip", { bag = { { name = "axe", class = { 2, 1 }, slot = "INVTYPE_2HWEAPON", never = true, level = 60 } } }, "" },
@@ -259,7 +265,11 @@ describe("old gear and food", function()
 		-- A Winter Hat has no stats, so it was no better than the hat worn.
 		{ "keeps holiday clothes and tools", { bag = { Gear("hat", 1), { name = "pole", class = { 2, 20 }, slot = "INVTYPE_2HWEAPON", level = 10 } } }, "hat,pole" },
 		-- The game gives an "Equip:" line no type, so gear with an effect sold as if it had none.
-		{ "keeps gear with an effect", { bag = { Gear("belt", 20), Gear("girdle", 20, "Equip: Increased Fishing +5.") } }, "girdle" },
+		{ "keeps gear with an effect", { bag = { Gear("belt", 20), Gear("girdle", 20, "Equip: Increased Fishing +5.", "ITEM_MOD_FISHING_SHORT") } }, "girdle" },
+		-- Spell power is written as an "Equip:" line too, so old caster gear never sold.
+		{ "sells gear whose only effect is a stat", { bag = { Gear("belt", 20, "Equip: Increases damage and healing done by magical spells and effects by up to 4.",
+			"ITEM_MOD_SPELL_POWER_SHORT") } }, "" },
+		{ "keeps gear with an effect the game gives no stat for", { bag = { Gear("belt", 20, "Equip: Increased Fishing +5.") } }, "belt" },
 		-- Gloves can hold an enchantment for mining or fishing.
 		{ "keeps gear with an enchantment", { bag = { Gear("belt", 20), { name = "gloves", class = { 4, 1 }, slot = "INVTYPE_HAND", level = 20,
 			says = "Fishing +2", enchanted = true } } }, "gloves" },

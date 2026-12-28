@@ -40,7 +40,8 @@ Two options, each off until turned on, because no question is asked first. Each 
 - **Low.** Its item level is under Low Gear Level's percent of the piece worn in its slot. With two slots, compare with the lower of the two, and keep it while one is empty.
   - Left out: item sets, trinkets, fishing poles and other tools, and anything with an enchantment or an effect on use, on equip or on hit, because item level doesn't say what those are worth. Item level 1 is left out too: it is clothes, such as a Winter Hat.
   - With a fishing pole in hand nothing is low, because a pole and a fishing hat are no measure for a weapon and a helm.
-  - Forever's tooltip gives "Equip:" lines no type, so they are known by `ITEM_SPELL_TRIGGER_ONEQUIP`. All 98 logged had type 0 (Deck, 2026-12-25 to 2026-12-28, build 71619).
+  - Forever writes some plain stats, such as spell power and attack power, as an "Equip:" line. Those lines have no type and are known by `ITEM_SPELL_TRIGGER_ONEQUIP`, while an effect's line has `ItemSpellTriggerOnEquip` (Deck, 2026-12-25 to 2026-12-28, build 71619). A piece whose every such line is a stat in `EQUIP_STATS` can sell. Fishing and other skills are stats too, but not in that list, so they are kept.
+  - Known gap: `C_Item.GetItemStats` has not been seen in game on Forever. If it gives nothing, or other names, the piece is kept.
 
 Three bound weapons work as a crafter's tool from the bag, and nothing the game tells an addon says so: `TOOLS` lists them, from the client's ItemSparse table, build 71619. They are always kept.
 

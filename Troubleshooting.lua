@@ -84,13 +84,22 @@ local function TooltipText(bag, slot)
 	return LineText(data), canEquip
 end
 
+-- The game's names for the item's stats, which Goods.lua reads to tell a stat from an effect.
+local function StatNames(link)
+	local names = {}
+	for stat, value in pairs(C_Item.GetItemStats(link) or {}) do names[#names + 1] = stat .. ":" .. value end
+	table.sort(names)
+	return table.concat(names, ",")
+end
+
 local function WriteItem(bag, slot, info)
 	local name, _, quality, itemLevel, minLevel, _, _, _, equipLoc, _, price, class, subclass, _, _, setID = C_Item.GetItemInfo(info.hyperlink)
 	if not name then return end -- not loaded yet: the next visit reads it
 	written[info.itemID .. tostring(info.isBound)] = UnitLevel("player")
-	local text, canEquip, use, useID, useText
+	local text, canEquip, use, useID, useText, stats
 	if READ_IN_FULL[class] then
 		text, canEquip = TooltipText(bag, slot)
+		stats = StatNames(info.hyperlink)
 		use, useID = C_Item.GetItemSpell(info.itemID)
 		useText = useID and C_Spell.GetSpellDescription(useID) -- nil for some, such as a sharpening stone's
 	end
@@ -100,7 +109,7 @@ local function WriteItem(bag, slot, info)
 		"class", class, "subclass", subclass, "slot", equipLoc, "bound", info.isBound, "min_level", minLevel, "item_level", itemLevel,
 		"price", price, "set", setID, "saved_set", (C_Container.GetContainerItemEquipmentSetInfo(bag, slot)),
 		"quest", quest.isQuestItem or quest.questID ~= nil, "refund", refund ~= nil and (refund.refundSeconds or 0) > 0,
-		"can_equip", canEquip, "use", use, "use_id", useID, "use_text", useText and (useText:gsub("%s+", " ")), "tooltip", text)
+		"can_equip", canEquip, "stats", stats, "use", use, "use_id", useID, "use_text", useText and (useText:gsub("%s+", " ")), "tooltip", text)
 end
 
 local WriteSoon

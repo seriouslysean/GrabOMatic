@@ -53,22 +53,48 @@ local LINE = Enum.TooltipDataLineType
 local EFFECTS = { [LINE.ItemSpellTriggerOnUse] = true, [LINE.ItemSpellTriggerOnEquip] = true, [LINE.ItemSpellTriggerOnProc] = true,
 	[LINE.ItemEnchantmentPermanent] = true }
 
+-- The stats the game writes as an "Equip:" line, by the names C_Item.GetItemStats gives them. Item level pays for these as it does
+-- for strength. A skill such as fishing is left out, and so is power against one kind of enemy: item level doesn't say what
+-- those are for.
+local EQUIP_STATS = {}
+for _, stat in ipairs({ "ATTACK_POWER", "RANGED_ATTACK_POWER", "FERAL_ATTACK_POWER", "SPELL_POWER", "SPELL_DAMAGE_DONE", "SPELL_HEALING_DONE",
+	"SPELL_PENETRATION", "ARCANE_DAMAGE_DONE", "FIRE_DAMAGE_DONE", "FROST_DAMAGE_DONE", "HOLY_DAMAGE_DONE", "NATURE_DAMAGE_DONE",
+	"SHADOW_DAMAGE_DONE", "MANA_REGENERATION", "HEALTH_REGENERATION", "POWER_REGEN0", "HEALTH_REGEN", "DEFENSE_SKILL_RATING", "BLOCK_VALUE",
+	"BLOCK_RATING", "DODGE_RATING", "PARRY_RATING", "CRIT_RATING", "CRIT_MELEE_RATING", "CRIT_RANGED_RATING", "CRIT_SPELL_RATING", "HIT_RATING",
+	"HIT_MELEE_RATING", "HIT_RANGED_RATING", "HIT_SPELL_RATING", "HASTE_RATING" }) do
+	EQUIP_STATS["ITEM_MOD_" .. stat .. "_SHORT"] = true
+end
+
 local function Has(list, value) return list ~= nil and tContains(list, value) end
 
 local function Percent(level, reference) return math.floor(level * 100 / reference) end
+
+-- How many of an item's stats could be an "Equip:" line. None when the game gives no stats, which keeps the item.
+local function CountEquipStats(link)
+	local count = 0
+	for stat in pairs(C_Item.GetItemStats(link) or {}) do
+		if EQUIP_STATS[stat] then count = count + 1 end
+	end
+	return count
+end
 
 -- What the bag item's tooltip says that no other call does. This is the slow read, so only an item that would otherwise sell
 -- gets it.
 local function ReadTooltip(item)
 	local data = C_TooltipInfo.GetBagItem(item.bag, item.slot)
 	if not data then return nil end
-	local facts = {}
+	local facts, equipLines = {}, 0
 	for _, line in ipairs(data.lines) do
 		if line.type == LINE.EquipSlot then facts.canEquip = line.isValidItemType end
 		if line.type == LINE.TradeTimeRemaining then facts.tradeable = true end
-		-- Forever gives "Equip:" lines no type of their own (docs/design.md), so they are known by their first word.
-		if EFFECTS[line.type] or (line.leftText or ""):find(ITEM_SPELL_TRIGGER_ONEQUIP, 1, true) == 1 then facts.effect = true end
+		if EFFECTS[line.type] then
+			facts.effect = true
+		elseif (line.leftText or ""):find(ITEM_SPELL_TRIGGER_ONEQUIP, 1, true) == 1 then
+			-- A stat's "Equip:" line has no type of its own (docs/design.md), so it is known by its first word.
+			equipLines = equipLines + 1
+		end
 	end
+	if equipLines > 0 and equipLines > CountEquipStats(item.link) then facts.effect = true end
 	-- A trade timer would make the sale ask first (MERCHANT_CONFIRM_TRADE_TIMER_REMOVAL).
 	return not facts.tradeable and facts or nil
 end
