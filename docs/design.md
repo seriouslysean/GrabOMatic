@@ -23,7 +23,7 @@
 
 ## Old gear and food
 
-Two options, each off until turned on, because no question is asked first. One slider, Low Item Level, serves both.
+Two options, each off until turned on, because no question is asked first. Each has its own slider, Low Gear Level and Low Food & Drink Level, grayed out while its option is off.
 
 - Sell at most 12 items a visit, the size of the vendor's buyback, so each can be bought back. The next 12 sell at the next visit.
 - Sell after the junk's coin is in, so each sale has its own amount. A repair the purse can pay for runs at once, and one it can't waits for both sales' coin. A sale the vendor refuses holds that repair for about 2 seconds.
@@ -38,13 +38,13 @@ Two options, each off until turned on, because no question is asked first. One s
   - The game answers for now only: a hunter learns mail at 40. So `LEARNS` lists what each class can ever learn, from the client's SkillLineAbility and SpellEquippedItems tables, build 71619.
   - Ruled out: `PlayerCanCollectSource`. It said yes to a two-handed axe for a druid (item 274929, Deck, 2026-12-21).
   - Selling it still teaches its look (Transmogocle `docs/design.md`).
-- **Low.** Its item level is under the slider's percent of the piece worn in its slot. With two slots, compare with the lower of the two, and keep it while one is empty.
+- **Low.** Its item level is under Low Gear Level's percent of the piece worn in its slot. With two slots, compare with the lower of the two, and keep it while one is empty.
   - Left out: item sets, trinkets, fishing poles and other tools, and anything with an effect on use, on equip or on hit, because item level doesn't say what those are worth. Item level 1 is left out too: it is clothes, such as a Winter Hat.
   - Forever's tooltip gives "Equip:" lines no type, so they are known by `ITEM_SPELL_TRIGGER_ONEQUIP`. All 98 logged had type 0 (Deck, 2026-12-25 to 2026-12-28, build 71619).
 
 Three bound weapons work as a crafter's tool from the bag, and nothing the game tells an addon says so: `TOOLS` lists them, from the client's ItemSparse table, build 71619. They are always kept.
 
-**Food and drink** sell when their item level is under the slider's percent of the character's level.
+**Food and drink** sell when their item level is under Low Food & Drink Level's percent of the character's level.
 
 - Only plain food and drink. All 134 share one use text for food and one for drink, but for the numbers, and food that makes the player well fed adds words to it (client data, build 71619). So compare the text with the first plain food's, and no language needs its own check.
   - Ruled out: the use spell's name. Gingerbread Cookie makes the player well fed, and its spell is named Food like a plain one's.
@@ -52,7 +52,7 @@ Three bound weapons work as a crafter's tool from the bag, and nothing the game 
 - Keep food a quest in the log names, until the quest is turned in. A quest under a collapsed header is left out of the game's list, so while one is hidden all food is kept.
 - Conjured food and water have no price, so no vendor takes them.
 
-**The slider** goes from 50 to 90% and starts at 90%.
+**Both sliders** go from 50 to 90% and start at 90%.
 
 - Plain food's item level is 5, 15, 25, 35, 45 and 55, for level 1, 5, 15, 25, 35 and 45. At 95% it would sell the best a level 58 to 60 character can eat. At 90% it never does.
 - Checked against what one player sold by hand over 221 vendor visits on four characters (Deck, 2026-12-25 to 2026-12-28). At 90% it picks 20 pieces of gear, all 20 sold by hand and none worn again. It picks 14 kinds of food and drink: 9 were sold by hand, and 5 left the bags in a way the log doesn't show.
@@ -104,5 +104,5 @@ Three bound weapons work as a crafter's tool from the bag, and nothing the game 
 - Whether `|W` keeps an amount and its coin on one row in the chat window.
 - Whether one gray with no value stops Sell All Junk on Forever (Stanzilla/WoWUIBugs#488). The repair runs either way.
 - Whether 12 sales in one frame all go through.
-- Whether the Low Item Level slider's five stops all work with a controller.
+- Whether both sliders gray out with their option and work with a controller.
 - Whether the coin shows beside Transmogocle's mark at a quest giver and in the quest log, with a mouse and with a controller.

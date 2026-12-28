@@ -168,7 +168,8 @@ local function Visit(world)
 	})
 	local ns = Load()
 	ns.options = { enabled = true, sellJunk = true, repair = true, guildRepair = world.guild ~= nil, chatAlerts = world.quiet ~= true,
-		sellSoulbound = world.bag ~= nil, sellFood = world.bag ~= nil and not world.foodOff }
+		sellSoulbound = world.bag ~= nil, sellFood = world.bag ~= nil and not world.foodOff,
+		lowGearPercent = world.lowGear, lowFoodPercent = world.lowFood }
 	local said = {}
 	ns.toolkit.Say = function(_, _, line, ...)
 		local text = line.report:format(...)
@@ -274,6 +275,9 @@ describe("old gear and food", function()
 		{ "keeps gear that can still be traded", { bag = { { name = "axe", class = { 2, 1 }, slot = "INVTYPE_2HWEAPON", never = true, level = 60, trade = true } } }, "axe" },
 		-- A working build judges for its log what an option that is off would sell.
 		{ "sells nothing for an option that is off", { foodOff = true, bag = { Food("bread"), Gear("belt", 20) } }, "bread" },
+		-- One slider moved both, so keeping more gear kept more old food too.
+		{ "goes by each option's own slider", { lowGear = 50, lowFood = 90,
+			bag = { { name = "bread", class = { 0, 5 }, level = 30 }, Gear("belt", 30) } }, "belt" },
 		{ "keeps everything in a bag the player set to be ignored", { ignored = true, bag = { Food("bread") } }, "bread" },
 	}) do
 		it(case[1], function()

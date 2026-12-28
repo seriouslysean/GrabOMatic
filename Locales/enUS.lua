@@ -5,10 +5,12 @@ L["Automatically sell your junk and repair your gear when you visit a vendor. Al
 L["Automatically sell your junk when you visit a vendor. You will not be able to buy it back. To keep a junk item, put it in a bag with \"Sell Junk\" checked under \"Ignore this bag\"."] = true
 L["Sell Old Soulbound Gear"] = true
 L["Automatically sell soulbound gear you can never equip or that has a low item level. Gear in an equipment set is kept, and enchanters keep gear they can disenchant."] = true
+L["Low Gear Level"] = true
+L["Sell soulbound gear below this percent of the item level you have equipped. Gear you can never equip is sold at any item level."] = true
 L["Sell Old Food & Drink"] = true
 L["Automatically sell food and drink with a low item level. Food that makes you well fed is kept."] = true
-L["Low Item Level"] = true
-L["Gear is low below this percent of the item level you have equipped. Food and drink are low below this percent of your level."] = true
+L["Low Food & Drink Level"] = true
+L["Sell food and drink below this percent of your level."] = true
 L["Automatically repair all your gear when you visit a vendor who can repair."] = true
 L["Use guild funds for repairs before your own gold."] = true
 L["Mark Highest Sell Price"] = true

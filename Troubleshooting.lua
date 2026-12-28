@@ -7,7 +7,7 @@
 -- question closed mid sale: how often does a window close before the sale finishes?
 -- question reward coin: is the coin on the reward with the highest price, and is a price ever still to come as the window opens, and does it ever count fewer choices than the game offers?
 -- question sell goods: does each sale go through, up to 12 in one frame, and does each item leave its slot?
--- question goods judged: is each item sold or kept for the right reason, how near the slider's percent is it, and how long does the reading take?
+-- question goods judged: is each item sold or kept for the right reason, how near its slider's percent is it, and how long does the reading take?
 
 -- The record of what a player sells, keeps and uses. It sells nothing itself: each selling rule can be worked out again from
 -- these lines, so one stretch of play can judge any rule.

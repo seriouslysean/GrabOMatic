@@ -9,8 +9,9 @@ ns.module = ns.toolkit:NewModule(addonName, "WARRIOR", "grabomatic")
 -- What a report of a wrong sale, repair or coin needs (toolkit docs/rules.md, "Builds for players").
 function ns.module.state()
 	local db = ns.options
-	return "enabled", db.enabled, "sell_junk", db.sellJunk, "sell_soulbound", db.sellSoulbound, "sell_food", db.sellFood,
-		"low_percent", db.lowPercent or ns.LOW_PERCENT, "repair", db.repair, "guild_repair", db.guildRepair,
+	return "enabled", db.enabled, "sell_junk", db.sellJunk, "sell_soulbound", db.sellSoulbound,
+		"low_gear_percent", db.lowGearPercent or ns.LOW_PERCENT, "sell_food", db.sellFood,
+		"low_food_percent", db.lowFoodPercent or ns.LOW_PERCENT, "repair", db.repair, "guild_repair", db.guildRepair,
 		"reward_coin", db.rewardCoin, "chat_alerts", db.chatAlerts
 end
 

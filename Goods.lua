@@ -4,7 +4,7 @@ local _, ns = ...
 -- holds each rule. Whatever the game can't answer yet is kept.
 
 local BATCH = 12 -- the vendor's buyback holds 12 (BUYBACK_ITEMS_PER_PAGE), so every sale can come back
-ns.LOW_PERCENT = 90 -- the slider's default. Until it is moved the game saves nothing for it.
+ns.LOW_PERCENT = 90 -- both sliders' default. Until one is moved the game saves nothing for it.
 
 local ARMOR, WEAPON = Enum.ItemClass.Armor, Enum.ItemClass.Weapon
 
@@ -55,8 +55,6 @@ local function Has(list, value) return list ~= nil and tContains(list, value) en
 
 local function Percent(level, reference) return math.floor(level * 100 / reference) end
 
-local function IsLow(percent) return percent < (ns.options.lowPercent or ns.LOW_PERCENT) end
-
 -- What the bag item's tooltip says that no other call does. This is the slow read, so only an item that would otherwise sell
 -- gets it.
 local function ReadTooltip(item)
@@ -101,7 +99,7 @@ local function JudgeGear(item, player)
 	local unlearnable = learns and Has(TYPES[item.class], item.subclass) and not Has(learns[item.class], item.subclass)
 	local worn = canAge and WornLevel(item.equipLoc)
 	local percent = worn and Percent(item.level, worn)
-	local low = percent and IsLow(percent)
+	local low = percent and percent < player.lowGear
 	if not (unlearnable or low) then
 		return false, percent and "level" or canAge and "nothing_worn" or "never_ages", percent
 	end
@@ -154,7 +152,7 @@ local function JudgeFood(item, player)
 	if item.isBound then return false, "bound" end -- a holiday's or an event's
 	if item.isReagent then return false, "reagent" end -- a cooking ingredient can be eaten raw
 	local percent = Percent(item.level, player.level)
-	if not IsLow(percent) then return false, "level", percent end
+	if percent >= player.lowFood then return false, "level", percent end
 	if not IsPlain(item) then return false, "not_plain", percent end
 	if Asked(item, player) then return false, "quest_asks", percent end
 	return true, "low", percent
@@ -209,7 +207,8 @@ function ns.SellsGoods() return ns.options.sellSoulbound or ns.options.sellFood 
 function ns.FindGoods()
 	local log = ns.module.log
 	local found, judged, started = {}, log.WORKING and {}, debugprofilestop()
-	local player = { level = UnitLevel("player"), class = UnitClassBase("player"), disenchants = C_SpellBook.IsSpellKnown(DISENCHANT) }
+	local player = { level = UnitLevel("player"), class = UnitClassBase("player"), disenchants = C_SpellBook.IsSpellKnown(DISENCHANT),
+		lowGear = ns.options.lowGearPercent or ns.LOW_PERCENT, lowFood = ns.options.lowFoodPercent or ns.LOW_PERCENT }
 	for bag = 0, NUM_TOTAL_EQUIPPED_BAG_SLOTS do
 		local ignored = Ignored(bag)
 		if judged and ignored then judged[#judged + 1] = "bag" .. bag .. ":ignored" end
@@ -230,7 +229,7 @@ function ns.FindGoods()
 	end
 	if judged then
 		log.working("goods judged", "ms", debugprofilestop() - started, "gear_on", ns.options.sellSoulbound, "food_on", ns.options.sellFood,
-			"low_percent", ns.options.lowPercent or ns.LOW_PERCENT, "level", player.level, "class", player.class,
+			"low_gear_percent", player.lowGear, "low_food_percent", player.lowFood, "level", player.level, "class", player.class,
 			"disenchants", player.disenchants, "plain_text", UseWords(PLAIN[1]) ~= "" and UseWords(PLAIN[2]) ~= "",
 			"selling", #found, "items", (table.concat(judged, ",")))
 	end
