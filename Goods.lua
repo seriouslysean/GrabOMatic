@@ -49,7 +49,9 @@ for _, spell in ipairs(PLAIN) do C_Spell.RequestLoadSpellData(spell) end
 local DISENCHANT = 13262
 
 local LINE = Enum.TooltipDataLineType
-local EFFECTS = { [LINE.ItemSpellTriggerOnUse] = true, [LINE.ItemSpellTriggerOnEquip] = true, [LINE.ItemSpellTriggerOnProc] = true }
+-- An enchantment counts too: gloves can hold one for mining or fishing.
+local EFFECTS = { [LINE.ItemSpellTriggerOnUse] = true, [LINE.ItemSpellTriggerOnEquip] = true, [LINE.ItemSpellTriggerOnProc] = true,
+	[LINE.ItemEnchantmentPermanent] = true }
 
 local function Has(list, value) return list ~= nil and tContains(list, value) end
 
@@ -83,6 +85,14 @@ local function WornLevel(equipLoc)
 	return lowest
 end
 
+-- With a fishing pole in hand the player wears what helps to fish, and no old gear is low beside it.
+local function HoldsTool()
+	local link = GetInventoryItemLink("player", INVSLOT_MAINHAND)
+	if not link then return false end
+	local class, subclass = select(6, C_Item.GetItemInfoInstant(link))
+	return class == WEAPON and not Has(TYPES[WEAPON], subclass)
+end
+
 -- Item level 1 is clothes, such as a holiday hat, and a weapon type no class learns is a tool, such as a fishing pole. A piece
 -- of a named set is worth more than its level.
 local function CanAge(item)
@@ -97,11 +107,11 @@ local function JudgeGear(item, player)
 	if player.disenchants and item.quality >= Enum.ItemQuality.Uncommon then return false, "disenchants" end
 	local learns, canAge = LEARNS[player.class], CanAge(item)
 	local unlearnable = learns and Has(TYPES[item.class], item.subclass) and not Has(learns[item.class], item.subclass)
-	local worn = canAge and WornLevel(item.equipLoc)
+	local worn = canAge and not player.holdsTool and WornLevel(item.equipLoc)
 	local percent = worn and Percent(item.level, worn)
 	local low = percent and percent < player.lowGear
 	if not (unlearnable or low) then
-		return false, percent and "level" or canAge and "nothing_worn" or "never_ages", percent
+		return false, percent and "level" or not canAge and "never_ages" or player.holdsTool and "tool_held" or "nothing_worn", percent
 	end
 	local facts = ReadTooltip(item)
 	if not facts then return false, "tradeable", percent end
@@ -208,7 +218,7 @@ function ns.FindGoods()
 	local log = ns.module.log
 	local found, judged, started = {}, log.WORKING and {}, debugprofilestop()
 	local player = { level = UnitLevel("player"), class = UnitClassBase("player"), disenchants = C_SpellBook.IsSpellKnown(DISENCHANT),
-		lowGear = ns.options.lowGearPercent or ns.LOW_PERCENT, lowFood = ns.options.lowFoodPercent or ns.LOW_PERCENT }
+		holdsTool = HoldsTool(), lowGear = ns.options.lowGearPercent or ns.LOW_PERCENT, lowFood = ns.options.lowFoodPercent or ns.LOW_PERCENT }
 	for bag = 0, NUM_TOTAL_EQUIPPED_BAG_SLOTS do
 		local ignored = Ignored(bag)
 		if judged and ignored then judged[#judged + 1] = "bag" .. bag .. ":ignored" end

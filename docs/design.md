@@ -38,7 +38,8 @@ Two options, each off until turned on, because no question is asked first. Each 
   - Ruled out: `PlayerCanCollectSource`. It said yes to a two-handed axe for a druid (item 274929, Deck, 2026-12-21).
   - Selling it still teaches its look (Transmogocle `docs/design.md`).
 - **Low.** Its item level is under Low Gear Level's percent of the piece worn in its slot. With two slots, compare with the lower of the two, and keep it while one is empty.
-  - Left out: item sets, trinkets, fishing poles and other tools, and anything with an effect on use, on equip or on hit, because item level doesn't say what those are worth. Item level 1 is left out too: it is clothes, such as a Winter Hat.
+  - Left out: item sets, trinkets, fishing poles and other tools, and anything with an enchantment or an effect on use, on equip or on hit, because item level doesn't say what those are worth. Item level 1 is left out too: it is clothes, such as a Winter Hat.
+  - With a fishing pole in hand nothing is low, because a pole and a fishing hat are no measure for a weapon and a helm.
   - Forever's tooltip gives "Equip:" lines no type, so they are known by `ITEM_SPELL_TRIGGER_ONEQUIP`. All 98 logged had type 0 (Deck, 2026-12-25 to 2026-12-28, build 71619).
 
 Three bound weapons work as a crafter's tool from the bag, and nothing the game tells an addon says so: `TOOLS` lists them, from the client's ItemSparse table, build 71619. They are always kept.

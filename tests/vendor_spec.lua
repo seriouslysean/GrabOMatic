@@ -42,7 +42,7 @@ end
 
 -- A made-up bag, for a level 40 druid wearing item level 40 everywhere. Each item: name, class and subclass, then only what its
 -- case is about. never = the tooltip says this character can't equip the type. says = a line of its tooltip. trade = the group
--- can still trade it. eaten = what its use text adds to plain food's. refused = the vendor won't take it.
+-- can still trade it. enchanted = that line is an enchantment. eaten = what its use text adds to plain food's. refused = the vendor won't take it.
 local EQUIP_SLOT, TRADE_TIME = 21, 36
 local function StandInBag(world, isOpen)
 	local bag, used = world.bag or {}, {}
@@ -58,7 +58,7 @@ local function StandInBag(world, isOpen)
 		BagSlotFlags = { ExcludeJunkSell = 64 },
 		PlayerInteractionType = { Merchant = 5 },
 		TooltipDataLineType = { EquipSlot = EQUIP_SLOT, TradeTimeRemaining = TRADE_TIME, ItemSpellTriggerOnUse = 44,
-			ItemSpellTriggerOnEquip = 45, ItemSpellTriggerOnProc = 46 },
+			ItemSpellTriggerOnEquip = 45, ItemSpellTriggerOnProc = 46, ItemEnchantmentPermanent = 15 },
 	}, { __index = _G.Enum }))
 	-- A bag item's spell is its slot here. Its numbers differ from the first plain food's, as they do in the game.
 	rawset(_G, "C_Spell", { RequestLoadSpellData = function() end, GetSpellDescription = function(id)
@@ -69,7 +69,7 @@ local function StandInBag(world, isOpen)
 	rawset(_G, "C_PlayerInteractionManager", { IsInteractingWithNpcOfType = isOpen })
 	rawset(_G, "C_TooltipInfo", { GetBagItem = function(_, slot)
 		return { lines = { { type = EQUIP_SLOT, isValidItemType = not bag[slot].never }, { type = bag[slot].trade and TRADE_TIME or 0 },
-			{ type = 0, leftText = bag[slot].says } } }
+			{ type = bag[slot].enchanted and 15 or 0, leftText = bag[slot].says } } }
 	end })
 	rawset(_G, "C_QuestLog", {
 		GetNumQuestLogEntries = function() return world.quest and not world.folded and 1 or 0, world.quest and 1 or 0 end,
@@ -78,6 +78,7 @@ local function StandInBag(world, isOpen)
 	})
 	rawset(_G, "C_Item", {
 		GetItemSpell = function(id) return "Food", id end,
+		GetItemInfoInstant = function() return 1, "", "", "", 1, 2, world.pole and 20 or 5 end,
 		GetItemInfo = function(link)
 			local kind, slot = link:match("(%a+):(%d+)")
 			if kind == "worn" then return "worn", link, 1, 40 end
@@ -259,6 +260,11 @@ describe("old gear and food", function()
 		{ "keeps holiday clothes and tools", { bag = { Gear("hat", 1), { name = "pole", class = { 2, 20 }, slot = "INVTYPE_2HWEAPON", level = 10 } } }, "hat,pole" },
 		-- The game gives an "Equip:" line no type, so gear with an effect sold as if it had none.
 		{ "keeps gear with an effect", { bag = { Gear("belt", 20), Gear("girdle", 20, "Equip: Increased Fishing +5.") } }, "girdle" },
+		-- Gloves can hold an enchantment for mining or fishing.
+		{ "keeps gear with an enchantment", { bag = { Gear("belt", 20), { name = "gloves", class = { 4, 1 }, slot = "INVTYPE_HAND", level = 20,
+			says = "Fishing +2", enchanted = true } } }, "gloves" },
+		-- A fishing hat worn with the pole is no measure for the helm in the bags.
+		{ "keeps low gear while a fishing pole is in hand", { pole = true, bag = { Gear("helm", 20) } }, "helm" },
 		-- A raw squid restores health too, and a cook would have lost it.
 		{ "keeps a cooking ingredient", { bag = { Food("bread"), { name = "squid", class = { 0, 5 }, level = 15, reagent = true } } }, "squid" },
 		-- A Gingerbread Cookie's spell is named Food, as plain food's is, so the cookie sold.
