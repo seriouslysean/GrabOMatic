@@ -7,6 +7,8 @@ local NOISE, FAULT = L["whines and clinks"], L["pinches the air and clinks"]
 -- The library puts "Boltgrip's Grab-o-Matic" before the noise and the period after it.
 ns.voice = {
 	sold = { noise = NOISE, report = L["Sold your junk for %s!"] },
+	-- Arguments: the items, then their coin.
+	goods = { noise = NOISE, report = L["Sold %s for %s!"] },
 	repaired = { noise = NOISE, report = L["Repaired your gear for %s!"] },
 	repairedGuild = { noise = NOISE, report = L["Repaired your gear for %s from guild funds!"] },
 	-- Arguments: the whole repair, then the guild's part.

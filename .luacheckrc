@@ -6,6 +6,10 @@ globals = { "GrabOMaticDB" }
 max_line_length = false
 ignore = { "21./self", "212" }
 read_globals = {
+	"C_Container", "C_PlayerInteractionManager", "C_Spell", "C_SpellBook", "C_TooltipInfo", "Enum", "GetInventoryItemLink",
+	"INVSLOT_BACK", "INVSLOT_CHEST", "INVSLOT_FEET", "INVSLOT_FINGER1", "INVSLOT_FINGER2", "INVSLOT_HAND", "INVSLOT_HEAD", "INVSLOT_LEGS",
+	"INVSLOT_MAINHAND", "INVSLOT_NECK", "INVSLOT_OFFHAND", "INVSLOT_RANGED", "INVSLOT_SHOULDER", "INVSLOT_WAIST", "INVSLOT_WRIST",
+	"ITEM_SPELL_TRIGGER_ONEQUIP", "NUM_TOTAL_EQUIPPED_BAG_SLOTS", "PERCENTAGE_STRING", "UnitClassBase", "UnitLevel", "tContains",
 	"EventUtil", "SELL_ALL_JUNK_ITEMS", "REPAIR_ALL_ITEMS", "GUILDCONTROL_OPTION15", "LibStub",
 	"C_Item", "C_MerchantFrame", "C_QuestLog", "CanGuildBankRepair", "GetNumQuestChoices", "GetNumQuestLogChoices", "GetQuestID", "GetQuestItemInfo", "GetQuestLogChoiceInfo", "GetTime", "hooksecurefunc",
 	"MapQuestInfoRewardsFrame", "QuestInfoFrame", "QuestInfoRewardsFrame",

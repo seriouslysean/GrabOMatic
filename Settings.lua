@@ -1,6 +1,10 @@
 local addonName, ns = ...
 local L = ns.L
 
+-- The slider stops at 90%: any higher and it would sell the best plain food a level 58 to 60 character can eat.
+local PERCENTS = {}
+for percent = 50, 90, 10 do PERCENTS[#PERCENTS + 1] = { value = percent, label = PERCENTAGE_STRING:format(percent) } end
+
 -- One table drives the chat help and the Commands rows; the kit adds the "open the options" entry and help.
 ns.commands = {}
 
@@ -15,6 +19,12 @@ function ns.InitSettings()
 				onChange = ns.MarkRewards },
 			{ kind = "checkbox", key = "sellJunk", under = "enabled", label = SELL_ALL_JUNK_ITEMS, default = true,
 				tooltip = L["Automatically sell your junk when you visit a vendor. You will not be able to buy it back. To keep a junk item, put it in a bag with \"Sell Junk\" checked under \"Ignore this bag\"."] },
+			{ kind = "checkbox", key = "sellSoulbound", under = "enabled", label = L["Sell Old Soulbound Gear"], default = false,
+				tooltip = L["Automatically sell soulbound gear you can never equip or that has a low item level. Gear in an equipment set is kept, and enchanters keep gear they can disenchant."] },
+			{ kind = "checkbox", key = "sellFood", under = "enabled", label = L["Sell Old Food & Drink"], default = false,
+				tooltip = L["Automatically sell food and drink with a low item level. Food that makes you well fed is kept."] },
+			{ kind = "choice", key = "lowPercent", under = "enabled", label = L["Low Item Level"], values = PERCENTS, default = ns.LOW_PERCENT,
+				tooltip = L["Gear is low below this percent of the item level you have equipped. Food and drink are low below this percent of your level."] },
 			{ kind = "checkbox", key = "repair", under = "enabled", label = REPAIR_ALL_ITEMS, default = true,
 				tooltip = L["Automatically repair all your gear when you visit a vendor who can repair."] },
 			{ kind = "checkbox", key = "guildRepair", under = "repair", label = GUILDCONTROL_OPTION15, default = false,

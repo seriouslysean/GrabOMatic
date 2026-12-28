@@ -22,6 +22,7 @@ Libs\JigBoltgripToolkit\Work.lua
 Locales\enUS.lua
 Core.lua
 Voice.lua
+Goods.lua
 Vendor.lua
 Rewards.lua
 Settings.lua

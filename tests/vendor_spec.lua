@@ -40,6 +40,80 @@ local function Load()
 	return ns
 end
 
+-- A made-up bag, for a level 40 druid wearing item level 40 everywhere. Each item: name, class and subclass, then only what its
+-- case is about. never = the tooltip says this character can't equip the type. says = a line of its tooltip. trade = the group
+-- can still trade it. eaten = what its use text adds to plain food's. refused = the vendor won't take it.
+local EQUIP_SLOT, TRADE_TIME = 21, 36
+local function StandInBag(world, isOpen)
+	local bag, used = world.bag or {}, {}
+	rawset(_G, "NUM_TOTAL_EQUIPPED_BAG_SLOTS", 0)
+	rawset(_G, "UnitLevel", function() return world.level or 40 end)
+	rawset(_G, "UnitClassBase", function() return world.class or "DRUID" end)
+	rawset(_G, "GetInventoryItemLink", function() return "worn:1" end)
+	rawset(_G, "Enum", setmetatable({
+		ItemClass = { Consumable = 0, Weapon = 2, Armor = 4 },
+		ItemConsumableSubclass = { Fooddrink = 5 },
+		ItemQuality = { Poor = 0, Common = 1, Uncommon = 2 },
+		BagIndex = { Backpack = 0 },
+		BagSlotFlags = { ExcludeJunkSell = 64 },
+		PlayerInteractionType = { Merchant = 5 },
+		TooltipDataLineType = { EquipSlot = EQUIP_SLOT, TradeTimeRemaining = TRADE_TIME, ItemSpellTriggerOnUse = 44,
+			ItemSpellTriggerOnEquip = 45, ItemSpellTriggerOnProc = 46 },
+	}, { __index = _G.Enum }))
+	-- A bag item's spell is its slot here. Its numbers differ from the first plain food's, as they do in the game.
+	rawset(_G, "C_Spell", { RequestLoadSpellData = function() end, GetSpellDescription = function(id)
+		if id == 433 then return "Restores 72 health over 18 sec. Must remain seated while eating." end
+		return bag[id] and "Restores 1,054 health over 27 sec. Must remain seated while eating." .. (bag[id].eaten or "") or ""
+	end })
+	rawset(_G, "C_SpellBook", { IsSpellKnown = function() return false end })
+	rawset(_G, "C_PlayerInteractionManager", { IsInteractingWithNpcOfType = isOpen })
+	rawset(_G, "C_TooltipInfo", { GetBagItem = function(_, slot)
+		return { lines = { { type = EQUIP_SLOT, isValidItemType = not bag[slot].never }, { type = bag[slot].trade and TRADE_TIME or 0 },
+			{ type = 0, leftText = bag[slot].says } } }
+	end })
+	rawset(_G, "C_QuestLog", {
+		GetNumQuestLogEntries = function() return world.quest and not world.folded and 1 or 0, world.quest and 1 or 0 end,
+		GetInfo = function() return { questID = 1 } end,
+		GetQuestObjectives = function() return { { type = "item", finished = world.done or false, text = world.quest } } end,
+	})
+	rawset(_G, "C_Item", {
+		GetItemSpell = function(id) return "Food", id end,
+		GetItemInfo = function(link)
+			local kind, slot = link:match("(%a+):(%d+)")
+			if kind == "worn" then return "worn", link, 1, 40 end
+			local item = bag[tonumber(slot)]
+			return item.name, link, 1, item.level, 0, nil, nil, nil, item.slot or "", nil, 10, item.class[1], item.class[2], nil, nil, nil,
+				item.reagent or false
+		end,
+	})
+	rawset(_G, "C_Container", {
+		GetContainerNumSlots = function() return #bag end,
+		GetContainerItemInfo = function(_, slot)
+			local item = bag[slot]
+			return not item.gone and { itemID = slot, stackCount = item.count or 1, isBound = item.slot ~= nil, hyperlink = "item:" .. slot, quality = 1 } or nil
+		end,
+		GetContainerItemID = function(_, slot) return not bag[slot].gone and slot or nil end,
+		GetContainerItemQuestInfo = function() return { isQuestItem = false } end,
+		GetContainerItemPurchaseInfo = function() end,
+		GetContainerItemEquipmentSetInfo = function() return false end,
+		GetBackpackSellJunkDisabled = function() return world.ignored or false end,
+		UseContainerItem = function(_, slot)
+			local item = bag[slot]
+			if not isOpen() then used[#used + 1] = item.name return end
+			if item.refused then return end
+			After(item.after or 0.1, function()
+				item.gone, world.money = true, world.money + 10 * (item.count or 1)
+				client.Fire("PLAYER_MONEY")
+			end)
+		end,
+	})
+	return function()
+		local left = {}
+		for _, item in ipairs(bag) do if not item.gone then left[#left + 1] = item.name end end
+		return table.concat(left, ","), table.concat(used, ",")
+	end
+end
+
 -- One visit. world: money, cost, junk = { price, ... } (0 never sells), guild = what guild funds will pay ("refuse" for a
 -- guild that pays nothing and repairs nothing), lag = the game's delay on every answer, closeAt, reopenAt, quiet,
 -- handSale = the coin of something the player sells by hand after 1 second.
@@ -49,6 +123,7 @@ local function Visit(world)
 	client.errors = {}
 	local open, cost, junk = true, world.cost or 0, #(world.junk or {})
 	local repairs, lag, sounds = {}, world.lag or 0, 0
+	local Bag = StandInBag(world, function() return open end)
 	rawset(_G, "SOUNDKIT", { ITEM_REPAIR = 7994 })
 	rawset(_G, "PlaySound", function(kit) if kit == 7994 then sounds = sounds + 1 end end)
 	rawset(_G, "GetTime", function() return now end)
@@ -89,7 +164,8 @@ local function Visit(world)
 		end,
 	})
 	local ns = Load()
-	ns.options = { enabled = true, sellJunk = true, repair = true, guildRepair = world.guild ~= nil, chatAlerts = world.quiet ~= true }
+	ns.options = { enabled = true, sellJunk = true, repair = true, guildRepair = world.guild ~= nil, chatAlerts = world.quiet ~= true,
+		sellSoulbound = world.bag ~= nil, sellFood = world.bag ~= nil }
 	local said = {}
 	ns.toolkit.Say = function(_, _, line, ...)
 		local text = line.report:format(...)
@@ -97,6 +173,7 @@ local function Visit(world)
 		assert.is_nil(text:gsub("|W%d+c|w", ""):find("%dc"))
 		said[#said + 1] = text:gsub("|W(%d+c)|w", "%1")
 	end
+	ns.toolkit.Print = function(_, text) said[#said + 1] = text:gsub("|W(%d+c)|w", "%1") end
 	client.Fire("MERCHANT_SHOW")
 	if world.handSale then
 		After(1, function()
@@ -116,7 +193,7 @@ local function Visit(world)
 	end
 	Run(10)
 	assert.same({}, client.errors)
-	return table.concat(said, " | "), table.concat(repairs, ","), world.money, sounds
+	return table.concat(said, " | "), table.concat(repairs, ","), world.money, sounds, Bag()
 end
 
 describe("a vendor visit", function()
@@ -163,6 +240,72 @@ describe("a vendor visit", function()
 			assert.equal(repairs == "" and 0 or 1, sounds)
 		end)
 	end
+end)
+
+describe("old gear and food", function()
+	local function Food(name, count) return { name = name, class = { 0, 5 }, level = 15, count = count } end
+	local function Gear(name, level, says) return { name = name, class = { 4, 1 }, slot = "INVTYPE_WAIST", level = level, says = says } end
+	for _, case in ipairs({
+		-- The wardrobe's answer said a druid can use an axe, so it never sold.
+		{ "sells an axe a druid can never equip", { bag = { { name = "axe", class = { 2, 1 }, slot = "INVTYPE_2HWEAPON", never = true, level = 60 } } }, "" },
+		-- A hunter's mail was "can't equip" until 40.
+		{ "keeps mail a hunter will learn", { class = "HUNTER", level = 38,
+			bag = { { name = "mail", class = { 4, 3 }, slot = "INVTYPE_CHEST", never = true, level = 45 } } }, "mail" },
+		-- A Winter Hat has no stats, so it was no better than the hat worn.
+		{ "keeps holiday clothes and tools", { bag = { Gear("hat", 1), { name = "pole", class = { 2, 20 }, slot = "INVTYPE_2HWEAPON", level = 10 } } }, "hat,pole" },
+		-- The game gives an "Equip:" line no type, so gear with an effect sold as if it had none.
+		{ "keeps gear with an effect", { bag = { Gear("belt", 20), Gear("girdle", 20, "Equip: Increased Fishing +5.") } }, "girdle" },
+		-- A raw squid restores health too, and a cook would have lost it.
+		{ "keeps a cooking ingredient", { bag = { Food("bread"), { name = "squid", class = { 0, 5 }, level = 15, reagent = true } } }, "squid" },
+		-- A Gingerbread Cookie's spell is named Food, as plain food's is, so the cookie sold.
+		{ "keeps food with a buff", { bag = { Food("bread"), { name = "cookie", class = { 0, 5 }, level = 10,
+			eaten = " If you spend at least 10 seconds eating you will become well fed." } } }, "cookie" },
+		{ "keeps food a quest asks for", { quest = "0/5 bread", bag = { Food("bread") } }, "bread" },
+		-- The text reads "0/1  " until the game has loaded the item's name.
+		{ "keeps food while a quest's item has no name yet", { quest = "0/1  ", bag = { Food("bread") } }, "bread" },
+		-- The game leaves the quests under a collapsed header out of its list.
+		{ "keeps food while a collapsed header hides a quest", { quest = "0/5 bread", folded = true, bag = { Food("bread") } }, "bread" },
+		-- With all five held the quest counts as done until it is turned in, and the food for it sold.
+		{ "keeps food held for a quest to turn in", { quest = "5/5 bread", done = true, bag = { Food("bread", 5) } }, "bread" },
+		-- The game asks first when the item could still be traded to the group.
+		{ "keeps gear that can still be traded", { bag = { { name = "axe", class = { 2, 1 }, slot = "INVTYPE_2HWEAPON", never = true, level = 60, trade = true } } }, "axe" },
+		{ "keeps everything in a bag the player set to be ignored", { ignored = true, bag = { Food("bread") } }, "bread" },
+	}) do
+		it(case[1], function()
+			case[2].money = 0
+			assert.equal(case[3], (select(5, Visit(case[2]))))
+		end)
+	end
+
+	-- A sale the vendor refused held the repair for the whole visit.
+	it("repairs past a sale the vendor refuses", function()
+		local bread = Food("bread")
+		bread.refused = true
+		assert.equal("Repaired your gear for 200c!", (Visit({ money = 500, cost = 200, bag = { bread } })))
+	end)
+
+	-- The repair ran on the first coin, and the rest sold with no line.
+	it("waits for every sale before the repair", function()
+		local bread, cheese = Food("bread"), Food("cheese")
+		cheese.after = 1.2
+		assert.equal("Repaired your gear for 20c! | Also sold item:1, item:2 for 20c.", (Visit({ money = 0, cost = 20, bag = { bread, cheese } })))
+	end)
+
+	-- Its coin was called junk's, and nothing said what to buy back.
+	it("names what it sold apart from the junk", function()
+		assert.equal("Sold your junk for 100c! | Also sold item:1x2 for 20c.", (Visit({ money = 0, junk = { 100 }, bag = { Food("bread", 2) } })))
+	end)
+
+	-- With no junk the repair waited for the bags to be read, and a window closed before that left the gear broken.
+	it("repairs at once when the purse can pay", function()
+		assert.equal("Repaired your gear for 200c!", (Visit({ money = 500, cost = 200, closeAt = 0.3, bag = { Food("bread") } })))
+	end)
+
+	-- Away from a vendor the same call eats the food or wears the gear.
+	it("uses nothing when the window closes during the junk sale", function()
+		local left, used = select(5, Visit({ money = 0, junk = { 100 }, closeAt = 0.3, bag = { Food("bread") } }))
+		assert.same({ "bread", "" }, { left, used })
+	end)
 end)
 
 describe("the vendor window", function()

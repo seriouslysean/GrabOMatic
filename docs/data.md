@@ -6,6 +6,9 @@ Options save on the account, in `GrabOMaticDB`, beside the log. A character with
 |---|---|---|
 | `enabled` | on | Grab-o-Matic works at vendors |
 | `sellJunk` | on | Sell your junk when a vendor opens |
+| `sellSoulbound` | off | Sell soulbound gear this character can never equip, or with a low item level |
+| `sellFood` | off | Sell plain food and drink with a low item level |
+| `lowPercent` | 90 | The percent under which an item level is low. Missing until the slider is moved |
 | `repair` | on | Repair all gear at a vendor that repairs |
 | `guildRepair` | off | Guild funds pay first |
 | `rewardCoin` | on | Mark the quest reward that sells for the most |
