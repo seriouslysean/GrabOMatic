@@ -4,7 +4,6 @@
 
 - Sell junk and what the player has outgrown, repair their gear, and show which quest reward a vendor pays the most for.
 - Leave out what the player already knows or owns. Recipe Vacuum answers that for recipes and Transmogocle for looks.
-- Leave out sending items to another character.
 
 ## Vendor visit
 
