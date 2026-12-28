@@ -103,6 +103,15 @@ local function Speak()
 	end
 end
 
+-- For the log: how many items were put up, the price of those that left the bags, and how many stayed.
+local function GoodsLeft()
+	if not visit.goodsSale then return nil end
+	local goods, due = visit.goodsSale.goods, 0
+	local sold = ns.SoldGoods(goods)
+	for _, item in ipairs(sold) do due = due + item.price * item.count end
+	return #goods, due, #goods - #sold
+end
+
 local Look, StopLooking, Start
 
 -- The game's answers are only listened for while one is due.
@@ -116,9 +125,10 @@ local function Finish()
 	frame:UnregisterEvent("UPDATE_INVENTORY_DURABILITY")
 	StopLooking()
 	if ns.module.log.BETA then
-		ns.module.log.beta("settle", "sold", Coin(visit.junkSale), "goods", Coin(visit.goodsSale), "money", GetMoney(),
-			"cost", visit.cost, "mended", visit.mended, "short", visit.short, "closed", visit.closed,
-			"junk_left", (C_MerchantFrame.GetNumJunkItems()))
+		local asked, due, left = GoodsLeft()
+		ns.module.log.beta("settle", "sold", Coin(visit.junkSale), "goods", Coin(visit.goodsSale), "goods_asked", asked,
+			"goods_due", due, "goods_left", left, "money", GetMoney(), "cost", visit.cost, "mended", visit.mended, "short", visit.short,
+			"closed", visit.closed, "looks", visit.looks, "junk_left", (C_MerchantFrame.GetNumJunkItems()))
 	end
 	Speak()
 	local reopened = visit.reopened
@@ -147,7 +157,7 @@ local function NextStep()
 		visit.selling.coin, visit.selling = Coin(visit.selling), nil
 	end
 	-- The goods sell once the junk is in, so each has its own coin.
-	if not visit.closed and not visit.goodsAsked then
+	if ns.SellsGoods() and not visit.closed and not visit.goodsAsked then
 		visit.goodsAsked = true
 		local goods = ns.FindGoods()
 		if #goods > 0 then
@@ -222,7 +232,9 @@ function handlers.PLAYER_MONEY()
 	visit.moved = true
 	if ns.module.log.WORKING and visit.selling then
 		local now = GetTime()
-		ns.module.log.working("sale progress", "money", GetMoney(), "gap_s", now - (visit.lastMoney or now))
+		local _, due, left = GoodsLeft()
+		ns.module.log.working("sale progress", "money", GetMoney(), "gap_s", now - (visit.lastMoney or now), "goods_due", due,
+			"goods_left", (left))
 		visit.lastMoney = now
 	end
 end

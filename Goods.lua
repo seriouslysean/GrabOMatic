@@ -53,9 +53,9 @@ local EFFECTS = { [LINE.ItemSpellTriggerOnUse] = true, [LINE.ItemSpellTriggerOnE
 
 local function Has(list, value) return list ~= nil and tContains(list, value) end
 
-local function IsLow(level, reference)
-	return level * 100 < reference * (ns.options.lowPercent or ns.LOW_PERCENT)
-end
+local function Percent(level, reference) return math.floor(level * 100 / reference) end
+
+local function IsLow(percent) return percent < (ns.options.lowPercent or ns.LOW_PERCENT) end
 
 -- What the bag item's tooltip says that no other call does. This is the slow read, so only an item that would otherwise sell
 -- gets it.
@@ -91,25 +91,26 @@ local function CanAge(item)
 	return item.level > 1 and not item.setID and (item.class == ARMOR or Has(TYPES[WEAPON], item.subclass))
 end
 
-local function GearReason(item, player)
-	if not (item.isBound and SLOTS[item.equipLoc]) or TOOLS[item.id] then return nil end
-	if player.disenchants and item.quality >= Enum.ItemQuality.Uncommon then return nil end
-	local learns = LEARNS[player.class]
+-- Each judge answers whether the item sells, why or why not in a word for the log, and the percent it went by.
+local function JudgeGear(item, player)
+	if not item.isBound then return false, "not_bound" end
+	if not SLOTS[item.equipLoc] then return false, "other_slot" end
+	if TOOLS[item.id] then return false, "tool" end
+	if player.disenchants and item.quality >= Enum.ItemQuality.Uncommon then return false, "disenchants" end
+	local learns, canAge = LEARNS[player.class], CanAge(item)
 	local unlearnable = learns and Has(TYPES[item.class], item.subclass) and not Has(learns[item.class], item.subclass)
-	local worn = CanAge(item) and WornLevel(item.equipLoc)
-	local low = worn and IsLow(item.level, worn)
-	local facts = (unlearnable or low) and ReadTooltip(item)
-	local reason
-	if facts and unlearnable and facts.canEquip == false then
-		reason = "never_equips"
-	elseif facts and low and not facts.effect then -- item level doesn't say what an effect is worth
-		reason = "low"
+	local worn = canAge and WornLevel(item.equipLoc)
+	local percent = worn and Percent(item.level, worn)
+	local low = percent and IsLow(percent)
+	if not (unlearnable or low) then
+		return false, percent and "level" or canAge and "nothing_worn" or "never_ages", percent
 	end
-	if ns.module.log.WORKING then
-		ns.module.log.working("old gear", "item", item.id, "reason", reason, "item_level", item.level, "worn_level", worn,
-			"can_equip", facts and facts.canEquip, "effect", facts and facts.effect, "set", item.setID)
-	end
-	return reason
+	local facts = ReadTooltip(item)
+	if not facts then return false, "tradeable", percent end
+	if unlearnable and facts.canEquip == false then return true, "never_equips", percent end
+	if not low then return false, "can_equip", percent end
+	if facts.effect then return false, "effect", percent end -- item level doesn't say what an effect is worth
+	return true, "low", percent
 end
 
 -- The text of every item a quest still asks for. The game names no item for an objective, only its words.
@@ -149,10 +150,14 @@ local function IsPlain(item)
 	return words ~= "" and (words == UseWords(PLAIN[1]) or words == UseWords(PLAIN[2]))
 end
 
--- A bound one is a holiday's or an event's, and a cooking ingredient can be eaten raw.
-local function FoodReason(item, player)
-	if item.isBound or item.isReagent or not IsLow(item.level, player.level) or not IsPlain(item) then return nil end
-	return not Asked(item, player) and "low" or nil
+local function JudgeFood(item, player)
+	if item.isBound then return false, "bound" end -- a holiday's or an event's
+	if item.isReagent then return false, "reagent" end -- a cooking ingredient can be eaten raw
+	local percent = Percent(item.level, player.level)
+	if not IsLow(percent) then return false, "level", percent end
+	if not IsPlain(item) then return false, "not_plain", percent end
+	if Asked(item, player) then return false, "quest_asks", percent end
+	return true, "low", percent
 end
 
 -- The player's own mark on a bag, "Sell Junk" under "Ignore this bag", keeps these too.
@@ -161,51 +166,73 @@ local function Ignored(bag)
 	return C_Container.GetBagSlotFlag(bag, Enum.BagSlotFlags.ExcludeJunkSell)
 end
 
--- One item's facts. Nil when the vendor doesn't want it, or the game has not loaded it: it is kept, and read again at the next
--- visit.
+-- One item's facts. Nil, with the word for the log, when the vendor doesn't want it, or the game has not loaded it: it is kept,
+-- and read again at the next visit.
 local function Describe(bag, slot)
 	local info = C_Container.GetContainerItemInfo(bag, slot)
-	if not info or info.hasNoValue or info.isLocked then return nil end
+	if not info or info.hasNoValue then return nil end
+	if info.isLocked then return nil, "locked" end
 	local facts = { C_Item.GetItemInfo(info.hyperlink) }
+	if not facts[1] then return nil, "not_loaded" end
 	if (facts[11] or 0) == 0 or facts[3] == Enum.ItemQuality.Poor then return nil end
 	return { bag = bag, slot = slot, id = info.itemID, count = info.stackCount, isBound = info.isBound, name = facts[1],
-		link = facts[2], quality = facts[3], level = facts[4], equipLoc = facts[9], class = facts[12], subclass = facts[13],
-		setID = facts[16], isReagent = facts[17] }
+		link = facts[2], quality = facts[3], level = facts[4], equipLoc = facts[9], price = facts[11], class = facts[12],
+		subclass = facts[13], setID = facts[16], isReagent = facts[17] }
 end
 
--- Quest items, pieces of an equipment set, and what the vendor would still refund.
-local function Guarded(item)
+-- What keeps an item that would otherwise sell.
+local function Guard(item)
 	local quest = C_Container.GetContainerItemQuestInfo(item.bag, item.slot)
+	if quest.isQuestItem or quest.questID then return "quest_item" end
+	if C_Container.GetContainerItemEquipmentSetInfo(item.bag, item.slot) then return "equipment_set" end
 	local refund = C_Container.GetContainerItemPurchaseInfo(item.bag, item.slot, false)
-	return quest.isQuestItem or quest.questID or C_Container.GetContainerItemEquipmentSetInfo(item.bag, item.slot)
-		or (refund and (refund.refundSeconds or 0) > 0)
+	return refund and (refund.refundSeconds or 0) > 0 and "refund" or nil
 end
 
-local function Reason(item, player)
+-- A working build judges what an option that is off would sell too, and sells none of it.
+local function Judge(item, player)
+	local judge, isOn
 	if item.class == ARMOR or item.class == WEAPON then
-		return ns.options.sellSoulbound and GearReason(item, player)
+		judge, isOn = JudgeGear, ns.options.sellSoulbound
 	elseif item.class == Enum.ItemClass.Consumable and item.subclass == Enum.ItemConsumableSubclass.Fooddrink then
-		return ns.options.sellFood and FoodReason(item, player)
+		judge, isOn = JudgeFood, ns.options.sellFood
 	end
+	if not (judge and (isOn or ns.module.log.WORKING)) then return false end
+	local sells, why, percent = judge(item, player)
+	local guard = sells and Guard(item)
+	return sells and isOn and not guard, guard or why, percent
 end
 
 function ns.SellsGoods() return ns.options.sellSoulbound or ns.options.sellFood end
 
--- Up to one batch to sell, in bag order.
+-- Up to one batch to sell, in bag order. It only reads.
 function ns.FindGoods()
-	local found = {}
-	if not ns.SellsGoods() then return found end
+	local log = ns.module.log
+	local found, judged, started = {}, log.WORKING and {}, debugprofilestop()
 	local player = { level = UnitLevel("player"), class = UnitClassBase("player"), disenchants = C_SpellBook.IsSpellKnown(DISENCHANT) }
 	for bag = 0, NUM_TOTAL_EQUIPPED_BAG_SLOTS do
-		for slot = 1, Ignored(bag) and 0 or C_Container.GetContainerNumSlots(bag) do
-			local item = Describe(bag, slot)
-			local reason = item and Reason(item, player)
-			if reason and not Guarded(item) then
-				item.reason = reason
-				found[#found + 1] = item
-				if #found == BATCH then return found end
+		local ignored = Ignored(bag)
+		if judged and ignored then judged[#judged + 1] = "bag" .. bag .. ":ignored" end
+		for slot = 1, ignored and 0 or C_Container.GetContainerNumSlots(bag) do
+			local item, why, percent = Describe(bag, slot)
+			local sells
+			if item then sells, why, percent = Judge(item, player) end
+			if judged and why then
+				judged[#judged + 1] = ("%d:%s:%s"):format(C_Container.GetContainerItemID(bag, slot), why, percent or "-")
 			end
+			if sells then
+				item.why = why
+				found[#found + 1] = item
+			end
+			if #found == BATCH then break end
 		end
+		if #found == BATCH then break end
+	end
+	if judged then
+		log.working("goods judged", "ms", debugprofilestop() - started, "gear_on", ns.options.sellSoulbound, "food_on", ns.options.sellFood,
+			"low_percent", ns.options.lowPercent or ns.LOW_PERCENT, "level", player.level, "class", player.class,
+			"disenchants", player.disenchants, "plain_text", UseWords(PLAIN[1]) ~= "" and UseWords(PLAIN[2]) ~= "",
+			"selling", #found, "items", (table.concat(judged, ",")))
 	end
 	return found
 end
@@ -219,7 +246,8 @@ end
 function ns.SellGoods(goods)
 	for _, item in ipairs(goods) do
 		if not AtVendor() then return end
-		ns.module.log.working("sell goods", "item", item.id, "count", item.count, "reason", item.reason)
+		ns.module.log.working("sell goods", "item", item.id, "count", item.count, "why", item.why, "price", item.price,
+			"bag", item.bag, "slot", item.slot)
 		C_Container.UseContainerItem(item.bag, item.slot)
 	end
 end

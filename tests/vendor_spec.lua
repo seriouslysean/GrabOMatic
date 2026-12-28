@@ -147,6 +147,9 @@ local function Visit(world)
 			if own > 0 then client.Fire("PLAYER_MONEY") end
 		end)
 	end)
+	-- The test copy's record reads what is worn at every visit. These cases are about what sells, so nothing is.
+	rawset(_G, "INVSLOT_FIRST_EQUIPPED", 1)
+	rawset(_G, "INVSLOT_LAST_EQUIPPED", 0)
 	rawset(_G, "C_MerchantFrame", {
 		IsSellAllJunkEnabled = function() return true end,
 		GetNumJunkItems = function() return junk end,
@@ -165,7 +168,7 @@ local function Visit(world)
 	})
 	local ns = Load()
 	ns.options = { enabled = true, sellJunk = true, repair = true, guildRepair = world.guild ~= nil, chatAlerts = world.quiet ~= true,
-		sellSoulbound = world.bag ~= nil, sellFood = world.bag ~= nil }
+		sellSoulbound = world.bag ~= nil, sellFood = world.bag ~= nil and not world.foodOff }
 	local said = {}
 	ns.toolkit.Say = function(_, _, line, ...)
 		local text = line.report:format(...)
@@ -269,6 +272,8 @@ describe("old gear and food", function()
 		{ "keeps food held for a quest to turn in", { quest = "5/5 bread", done = true, bag = { Food("bread", 5) } }, "bread" },
 		-- The game asks first when the item could still be traded to the group.
 		{ "keeps gear that can still be traded", { bag = { { name = "axe", class = { 2, 1 }, slot = "INVTYPE_2HWEAPON", never = true, level = 60, trade = true } } }, "axe" },
+		-- A working build judges for its log what an option that is off would sell.
+		{ "sells nothing for an option that is off", { foodOff = true, bag = { Food("bread"), Gear("belt", 20) } }, "bread" },
 		{ "keeps everything in a bag the player set to be ignored", { ignored = true, bag = { Food("bread") } }, "bread" },
 	}) do
 		it(case[1], function()
