@@ -1,6 +1,6 @@
 # Voice
 
-- The gauntlet whirs and clinks like servos and plates. A fault pinches the air.
+- The gauntlet whines and clinks like servos and plates. A fault pinches the air.
 - Speak once per vendor visit, when junk sold, gear was repaired, or the repair could not be paid.
 - Give each task its own plain beat, past tense, with the exact coin.
 - Name guild funds only when they paid. A split gives the whole repair, then the guild's part.

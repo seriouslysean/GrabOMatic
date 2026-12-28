@@ -11,7 +11,7 @@
 ## Development commands
 
 - `/grabomatic help` lists them.
-- `/boltgrip log` shows each addon's lines this session, `log all` the saved sessions too, and `log clear` empties them. The log is saved at `/reload` or logout.
+- `/boltgrip log` shows each addon's lines this session, and `log all` the saved sessions too. `log clear` removes the saved sessions and keeps this session's first line. A working build then writes its `builds` line again. The log is saved at `/reload` or logout.
 
 ## Release
 
