@@ -6,7 +6,7 @@ globals = { "GrabOMaticDB" }
 max_line_length = false
 ignore = { "21./self", "212" }
 read_globals = {
-	"EventUtil", "SELL_ALL_JUNK_ITEMS", "REPAIR_ALL_ITEMS", "GUILDCONTROL_OPTION15", "LibStub", "MerchantFrame",
+	"EventUtil", "SELL_ALL_JUNK_ITEMS", "REPAIR_ALL_ITEMS", "GUILDCONTROL_OPTION15", "LibStub",
 	"C_Item", "C_MerchantFrame", "C_QuestLog", "CanGuildBankRepair", "GetNumQuestChoices", "GetNumQuestLogChoices", "GetQuestID", "GetQuestItemInfo", "GetQuestLogChoiceInfo", "GetTime", "hooksecurefunc",
 	"MapQuestInfoRewardsFrame", "QuestInfoFrame", "QuestInfoRewardsFrame",
 	"GetGuildBankWithdrawMoney", "GetMoneyString", "GetRepairAllCost", "CanMerchantRepair", "PlaySound", "RepairAllItems", "SOUNDKIT", "GetMoney", "GetGuildBankMoney",

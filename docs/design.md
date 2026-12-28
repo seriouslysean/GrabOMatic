@@ -1,5 +1,11 @@
 # Design
 
+## The job
+
+- Sell what the player doesn't want, repair their gear, and show which quest reward a vendor pays the most for.
+- Leave out what the player already knows or owns. Recipe Vacuum answers that for recipes and Transmogocle for looks.
+- Leave out sending items to another character.
+
 ## Vendor visit
 
 - On `MERCHANT_SHOW`, sell the junk, repair, then say one line.
@@ -29,13 +35,8 @@
 
 ## Closed vendor window
 
-- Stop Blizzard's vendor window hearing `BAG_UPDATE` and `UNIT_INVENTORY_CHANGED` as it hides, and start both again as it shows.
-- It hears them from load on and redraws while closed. Left on Buyback, each redraw calls `SmartNavigation:SelectTopLeftButton()`, which moves the controller's cursor in whatever window has it (`Blizzard_UIPanels_Game/Mainline/MerchantFrame.lua`, `MerchantFrame_UpdateBuybackInfo`). Seen on the Deck, 2026-12-26, build 71619: the cursor went to the backpack's icon after each of three disenchants.
-- Blizzard stops `CURRENCY_DISPLAY_UPDATE` on the same window as a vendor closes (`MerchantFrame_MerchantClosed`).
-- Use the window's own `OnShow` and `OnHide`, not the vendor events, so no bag change falls between. Its `OnShow` draws it before our hook runs, so nothing missed while closed is lost.
-- Start `UNIT_INVENTORY_CHANGED` again for the player only, as Blizzard does.
-- Stop nothing with Enable Grab-o-Matic off. A change of it made while the window is closed counts from the next vendor on, and the window hears both events there either way.
-- Change no field of the window, so the tab it was left on stays as it is.
+- Keep Blizzard's vendor window from redrawing while it is closed, with the toolkit's `QuietVendor` ([rules.md](https://github.com/seriouslysean/JigBoltgripToolkit/blob/main/docs/rules.md) and [game.md](https://github.com/seriouslysean/JigBoltgripToolkit/blob/main/docs/game.md), "Bags"). Seen on the Deck, 2026-12-26, build 71619: closed on Buyback, it put the cursor on the backpack's icon after each of three disenchants.
+- Ask for it only with Enable Grab-o-Matic on. A change made while the window is closed counts from the next vendor on.
 - No taint on the window's tab or items after its events were stopped and started, closed on either tab (Deck, 2026-12-26 and 2026-12-27, build 71619).
 
 ## Departs from Blizzard

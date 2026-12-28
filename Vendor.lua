@@ -188,24 +188,5 @@ end
 
 frame = toolkit:EventFrame(ns.module, handlers, { later = { PLAYER_MONEY = true, UPDATE_INVENTORY_DURABILITY = true } })
 
--- The closed vendor window goes on redrawing itself with every bag change. Left on Buyback, each redraw puts the controller's
--- cursor on the first button of the window that has it (MerchantFrame.lua, MerchantFrame_UpdateBuybackInfo). So it hears
--- none while closed. Its own OnShow draws it anew before it hears them again.
-local stopped = {}
-
-MerchantFrame:HookScript("OnHide", function(window)
-	if not ns.options.enabled then return end
-	for _, event in ipairs({ "BAG_UPDATE", "UNIT_INVENTORY_CHANGED" }) do
-		-- One that another addon has already stopped is that addon's to start again.
-		if window:IsEventRegistered(event) then
-			window:UnregisterEvent(event)
-			stopped[event] = true
-		end
-	end
-end)
-
-MerchantFrame:HookScript("OnShow", function(window)
-	if stopped.BAG_UPDATE then window:RegisterEvent("BAG_UPDATE") end
-	if stopped.UNIT_INVENTORY_CHANGED then window:RegisterUnitEvent("UNIT_INVENTORY_CHANGED", "player") end
-	stopped = {}
-end)
+-- Left on Buyback, the closed vendor window would move the controller's cursor with every bag change.
+toolkit:QuietVendor(ns.module, function() return ns.options.enabled end)

@@ -179,6 +179,7 @@ describe("the vendor window", function()
 		window:RegisterEvent("BAG_UPDATE")
 		window:RegisterUnitEvent("UNIT_INVENTORY_CHANGED", "player")
 		rawset(_G, "MerchantFrame", window)
+		rawset(_G, "LibStub", nil) -- the toolkit's core hooks the window once a session
 		local ns = Load()
 		ns.options = { enabled = true }
 		window.scripts.OnShow(window)

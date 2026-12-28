@@ -5,40 +5,26 @@ local toolkit = ns.toolkit
 -- Blizzard's coins for an auctioneer, which Recipe Vacuum shows for a vendor. The single coin Blizzard puts on an item in a
 -- bag means junk, and a reward is not junk.
 local COINS = "Auctioneer"
--- Drawn as Transmogocle's mark is on the other top corner, so the two look alike and leave each other room on both sizes
--- of reward icon.
+-- Transmogocle's mark has the same size on the other top corner, so the two leave each other room on both sizes of reward
+-- icon.
 local SIZE, OVERHANG = 14, 2
--- Four black copies one unit off each diagonal make the outline.
-local OUTLINE = { { -1, -1 }, { 1, -1 }, { -1, 1 }, { 1, 1 } }
 
--- Each reward button's textures, kept here and never as a field on Blizzard's button.
+-- Each reward button's coin, kept here and never as a field on Blizzard's button.
 local coins = setmetatable({}, { __mode = "k" })
 local frame
 
-local function NewCoin(button)
-	local icon = button:CreateTexture(nil, "OVERLAY", nil, 7)
-	icon:SetAtlas(COINS)
-	icon:SetSize(SIZE, SIZE)
-	-- A reward button is its icon and its name plate side by side.
-	icon:SetPoint("TOPLEFT", button.Icon, "TOPLEFT", -OVERHANG, OVERHANG)
-	local textures = { icon }
-	for _, shift in ipairs(OUTLINE) do
-		local shadow = button:CreateTexture(nil, "OVERLAY", nil, 6)
-		shadow:SetAtlas(COINS)
-		shadow:SetVertexColor(0, 0, 0)
-		shadow:SetPoint("TOPLEFT", icon, "TOPLEFT", shift[1], shift[2])
-		shadow:SetPoint("BOTTOMRIGHT", icon, "BOTTOMRIGHT", shift[1], shift[2])
-		textures[#textures + 1] = shadow
-	end
-	return textures
-end
-
 local function SetCoin(button, shown)
-	if not coins[button] then
+	local coin = coins[button]
+	if not coin then
 		if not shown then return end
-		coins[button] = NewCoin(button)
+		coin = toolkit.NewMark(button)
+		coin:SetAtlas(COINS)
+		coin.Icon:SetSize(SIZE, SIZE)
+		-- A reward button is its icon and its name plate side by side.
+		coin.Icon:SetPoint("TOPLEFT", button.Icon, "TOPLEFT", -OVERHANG, OVERHANG)
+		coins[button] = coin
 	end
-	for _, texture in ipairs(coins[button]) do texture:SetShown(shown) end
+	coin:SetShown(shown)
 end
 
 -- What a vendor pays for the whole stack, 0 for a currency or an item no vendor buys. Nil while the game loads the item,
