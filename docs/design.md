@@ -2,13 +2,12 @@
 
 ## The job
 
-- Sell what the player doesn't want, repair their gear, and show which quest reward a vendor pays the most for.
+- Sell junk and what the player has outgrown, repair their gear, and show which quest reward a vendor pays the most for.
 - Leave out what the player already knows or owns. Recipe Vacuum answers that for recipes and Transmogocle for looks.
-- Leave out sending items to another character.
 
 ## Vendor visit
 
-- On `MERCHANT_SHOW`, sell the junk, repair, then say one line.
+- On `MERCHANT_SHOW`, sell the junk, then old gear and food when those options are on, repair, then say one line, and a plain second one when old items sold too.
 - Repair at once when the purse already covers it. Wait for the junk's coin only when the repair needs it, or when guild funds are asked, so the purse shows who paid.
 - Junk sells through `C_MerchantFrame.SellAllJunkItems`, Blizzard's Sell All Junk, with no cap. It skips a bag with Sell Junk checked under "Ignore this bag" in its menu (Deck, 2026-12-24 and 2026-12-27, build 71619; `ContainerFrame.lua`, `BagSlotFlags.ExcludeJunkSell`).
 - The game answers a sale and a repair late, one event at a time. Look every 0.4 seconds; a step is over when a whole look saw no `PLAYER_MONEY` or `UPDATE_INVENTORY_DURABILITY`. A step with no answer at all gets five looks, so junk that never sells can't hold the repair.
@@ -20,6 +19,45 @@
 - When the guild leaves a repair undone, pay from the purse. When the purse can't, repair nothing and say so.
 - A window closed early starts nothing more. The line counts the answers already on their way. A vendor opened again meanwhile waits for them.
 - Sell All Junk tested on the Deck, 2026-12-21, build 71542: one junk item sold and a 2s 44c repair paid from addon code, no block. On build 71619, 2026-12-23, 15 junk items sold in one visit and their coin came as one `PLAYER_MONEY`.
+
+## Old gear and food
+
+Two options, each off until turned on, because no question is asked first. Each has its own slider, Low Gear Level and Low Food & Drink Level, grayed out while its option is off.
+
+- Sell at most 12 items a visit, the size of the vendor's buyback, so each can be bought back. The next 12 sell at the next visit.
+- Sell after the junk's coin is in, so each sale has its own amount. A repair the purse can pay for runs at once, and one it can't waits for both sales' coin. A sale the vendor refuses holds that repair for about 2 seconds.
+- Read the bags 0.4 seconds after the window opens, so the work isn't in the frame that opens it.
+- Sell with `C_Container.UseContainerItem`, as a right click does. It works from addon code (Deck, 2026-12-25, build 71619). Away from a vendor it would wear or eat the item, so check that the vendor is still open before each.
+- Never sell quest items and quest starters, equipment set pieces, items with a refund or trade timer, items with no price, or anything in a bag with "Sell Junk" checked under "Ignore this bag".
+- Keep an item the game has not loaded yet. The next visit reads it again.
+
+**Soulbound gear** sells for one of two reasons. A character who knows Disenchant keeps uncommon and better gear.
+
+- **Never equips.** The tooltip's equip line says the type is not valid (`isValidItemType`, as Blizzard's Trading Post reads it, `Blizzard_PerksProgram/Blizzard_PerksProgramElements.lua`), and the class can never learn the type.
+  - The game answers for now only: a hunter learns mail at 40. So `LEARNS` lists what each class can ever learn, from the client's SkillLineAbility and SpellEquippedItems tables, build 71619.
+  - Ruled out: `PlayerCanCollectSource`. It said yes to a two-handed axe for a druid (item 274929, Deck, 2026-12-21).
+  - Selling it still teaches its look (Transmogocle `docs/design.md`).
+- **Low.** Its item level is under Low Gear Level's percent of the piece worn in its slot. With two slots, compare with the lower of the two, and keep it while one is empty.
+  - Left out: item sets, trinkets, fishing poles and other tools, and anything with an enchantment or an effect on use, on equip or on hit, because item level doesn't say what those are worth. Item level 1 is left out too: it is clothes, such as a Winter Hat.
+  - With a fishing pole in hand nothing is low, because a pole and a fishing hat are no measure for a weapon and a helm.
+  - Forever writes some plain stats, such as spell power and attack power, as an "Equip:" line. Those lines have no type and are known by `ITEM_SPELL_TRIGGER_ONEQUIP`, while an effect's line has `ItemSpellTriggerOnEquip` (Deck, 2026-12-25 to 2026-12-28, build 71619). A piece whose every such line is a stat in `EQUIP_STATS` can sell. Fishing and other skills are stats too, but not in that list, so they are kept.
+  - Known gap: `C_Item.GetItemStats` has not been seen in game on Forever. If it gives nothing, or other names, the piece is kept.
+
+Three bound weapons work as a crafter's tool from the bag, and nothing the game tells an addon says so: `TOOLS` lists them, from the client's ItemSparse table, build 71619. They are always kept.
+
+**Food and drink** sell when their item level is under Low Food & Drink Level's percent of the character's level.
+
+- Only plain food and drink. All 134 share one use text for food and one for drink, but for the numbers, and food that makes the player well fed adds words to it (client data, build 71619). So compare the text with the first plain food's, and no language needs its own check.
+  - Ruled out: the use spell's name. Gingerbread Cookie makes the player well fed, and its spell is named Food like a plain one's.
+- Keep what the game marks as a crafting reagent, though it can be eaten raw. It doesn't mark what a vendor sells, such as Ice Cold Milk for Egg Nog, so that sells.
+- Keep food a quest in the log names, until the quest is turned in. A quest under a collapsed header is left out of the game's list, so while one is hidden all food is kept.
+- Conjured food and water have no price, so no vendor takes them.
+
+**Both sliders** go from 50 to 90% and start at 90%.
+
+- Plain food's item level is 5, 15, 25, 35, 45 and 55, for level 1, 5, 15, 25, 35 and 45. At 95% it would sell the best a level 58 to 60 character can eat. At 90% it never does.
+- Checked against what one player sold by hand over 221 vendor visits on four characters (Deck, 2026-12-25 to 2026-12-28). At 90% it picks 20 pieces of gear, all 20 sold by hand and none worn again. It picks 14 kinds of food and drink: 9 were sold by hand, and 5 left the bags in a way the log doesn't show.
+- At 80% it picks 15 pieces of gear and 11 kinds of food, at 50% 8 and 8.
 
 ## Quest reward coin
 
@@ -56,6 +94,9 @@
   - The toolkit sets a newer version's save aside and runs on the defaults, and selling is on by default.
   - No version can cause it yet. The first change of the save's number makes it real, for a player who then goes back a version.
   - The fix then: sell nothing while `ns.module.savedHeld`.
+- Food goes by level alone, so it can sell the last the character carries. At 90% it would have sold 13 Refreshing Spring Water that a level 6 character used up.
+- Something bought back sells again at the next visit. A bag with "Sell Junk" checked under "Ignore this bag" keeps it, and so does an equipment set.
+- A lower set carried for another role sells unless it is saved as an equipment set.
 - A newly learned heirloom still redraws the closed vendor window (`HEIRLOOMS_UPDATED`, `MerchantFrame.lua`, `MerchantFrame_OnEvent`), and left on Buyback that moves the cursor. Build 71619 has no table of heirlooms to learn (`Heirloom`, wago.tools). A client that has one makes it real, and the fix is to stop that event too.
 
 ## Open in game
@@ -63,4 +104,6 @@
 - Whether `RepairAllItems(true)` from addon code repairs with guild funds, and what a refusal looks like.
 - Whether `|W` keeps an amount and its coin on one row in the chat window.
 - Whether one gray with no value stops Sell All Junk on Forever (Stanzilla/WoWUIBugs#488). The repair runs either way.
+- Whether 12 sales in one frame all go through.
+- Whether both sliders gray out with their option and work with a controller.
 - Whether the coin shows beside Transmogocle's mark at a quest giver and in the quest log, with a mouse and with a controller.
