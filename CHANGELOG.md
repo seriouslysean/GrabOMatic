@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.1.0-beta.2 (2026-12-29)
+
+### Added
+
+- Sell Old Soulbound Gear sells soulbound gear you can never equip or that has a low item level. It's off until you turn it on
+- Sell Old Food & Drink sells food and drink with a low item level. It's off until you turn it on
+
 ## v0.1.0-beta.1 (2026-12-27)
 
 ### Added

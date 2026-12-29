@@ -13,6 +13,7 @@ Bags full of junk and armor falling apart? Grab-o-Matic sells the junk and repai
 ## Features
 
 - Sells your junk when you visit a vendor
+- Can sell old soulbound gear, food and drink
 - Repairs your gear
 - Can use guild funds for repairs
 - Marks the quest reward with the highest sell price
@@ -25,6 +26,10 @@ You'll find these under AddOns, in Jig Boltgrip's Toolkit.
 - **Character Specific Settings** lets one character keep its own settings
 - **Enable Grab-o-Matic** turns selling, repairing and the reward coin on or off
   - **Sell All Junk Items** sells your junk when a vendor opens. Sold junk can't be bought back
+  - **Sell Old Soulbound Gear** sells soulbound gear you can never equip or that has a low item level. It keeps equipment sets, and enchanters keep gear they can disenchant
+    - **Low Gear Level** sets how low, as a percent of the item level you have equipped
+  - **Sell Old Food & Drink** sells food and drink with a low item level. It keeps food that makes you well fed
+    - **Low Food & Drink Level** sets how low, as a percent of your level
   - **Repair All Items** repairs your gear at a vendor that repairs
     - **Guild Bank Repair** pays for repairs from guild funds first, then from your gold
   - **Mark Highest Sell Price** puts a coin on the reward a vendor pays the most for, when a quest gives you a choice
