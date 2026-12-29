@@ -38,9 +38,10 @@ Two options, each off until turned on, because no question is asked first. Each 
   - Ruled out: `PlayerCanCollectSource`. It said yes to a two-handed axe for a druid (item 274929, Deck, 2026-12-21).
   - Selling it still teaches its look (Transmogocle `docs/design.md`).
 - **Low.** Its item level is under Low Gear Level's percent of the piece worn in its slot. With two slots, compare with the lower of the two, and keep it while one is empty.
+  - A magic resistance is a stat like any other, so old gear with one sells. Pieces saved for a raid are near the level worn while gearing up for it, and an equipment set keeps them after that.
   - Left out: item sets, trinkets, fishing poles and other tools, and anything with an enchantment or an effect on use, on equip or on hit, because item level doesn't say what those are worth. Item level 1 is left out too: it is clothes, such as a Winter Hat.
   - With a fishing pole in hand nothing is low, because a pole and a fishing hat are no measure for a weapon and a helm.
-  - Forever writes some plain stats, such as spell power and attack power, as an "Equip:" line. Those lines have no type and are known by `ITEM_SPELL_TRIGGER_ONEQUIP`, while an effect's line has `ItemSpellTriggerOnEquip` (Deck, 2026-12-25 to 2026-12-28, build 71619). A piece whose every such line is a stat in `EQUIP_STATS` can sell. Fishing and other skills are stats too, but not in that list, so they are kept. So is a piece with a magic resistance, whose line is a plain stat (`RESISTANCE1_NAME` to `RESISTANCE6_NAME`; the six names are not seen in a log yet, and `RESISTANCE0_NAME` is armor).
+  - Forever writes some plain stats, such as spell power and attack power, as an "Equip:" line. Those lines have no type and are known by `ITEM_SPELL_TRIGGER_ONEQUIP`, while an effect's line has `ItemSpellTriggerOnEquip` (Deck, 2026-12-25 to 2026-12-28, build 71619). A piece whose every such line is a stat in `EQUIP_STATS` can sell. Fishing and other skills are stats too, but not in that list, so they are kept.
   - Known gap: `C_Item.GetItemStats` has not been seen in game on Forever. If it gives nothing, or other names, the piece is kept.
 
 Three bound weapons work as a crafter's tool from the bag, and nothing the game tells an addon says so: `TOOLS` lists them, from the client's ItemSparse table, build 71619. They are always kept.

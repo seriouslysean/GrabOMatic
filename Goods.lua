@@ -78,14 +78,6 @@ local function CountEquipStats(link)
 	return count
 end
 
--- Resistance to a kind of magic, whose tooltip line is a plain stat and no "Equip:" line. RESISTANCE0_NAME is armor.
-local function HasResistance(link)
-	for stat in pairs(C_Item.GetItemStats(link) or {}) do
-		if stat:find("^RESISTANCE[1-6]_NAME$") then return true end
-	end
-	return false
-end
-
 -- What the bag item's tooltip says that no other call does. This is the slow read, so only an item that would otherwise sell
 -- gets it.
 local function ReadTooltip(item)
@@ -102,7 +94,7 @@ local function ReadTooltip(item)
 			equipLines = equipLines + 1
 		end
 	end
-	if equipLines > 0 and equipLines > CountEquipStats(item.link) or HasResistance(item.link) then facts.effect = true end
+	if equipLines > 0 and equipLines > CountEquipStats(item.link) then facts.effect = true end
 	-- A trade timer would make the sale ask first (MERCHANT_CONFIRM_TRADE_TIMER_REMOVAL).
 	return not facts.tradeable and facts or nil
 end
