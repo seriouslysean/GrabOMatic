@@ -271,6 +271,8 @@ describe("old gear and food", function()
 			"ITEM_MOD_SPELL_POWER_SHORT") } }, "" },
 		{ "keeps gear with an effect the game gives no stat for", { bag = { Gear("belt", 20, "Equip: Increased Fishing +5.") } }, "belt" },
 		-- Gloves can hold an enchantment for mining or fishing.
+		{ "keeps gear with a magic resistance, not with armor alone", { bag = { Gear("belt", 20, "48 Armor", "RESISTANCE0_NAME"),
+			Gear("frostbelt", 20, "+10 Frost Resistance", "RESISTANCE4_NAME") } }, "frostbelt" },
 		{ "keeps gear with an enchantment", { bag = { Gear("belt", 20), { name = "gloves", class = { 4, 1 }, slot = "INVTYPE_HAND", level = 20,
 			says = "Fishing +2", enchanted = true } } }, "gloves" },
 		-- A fishing hat worn with the pole is no measure for the helm in the bags.
