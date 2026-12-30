@@ -10,6 +10,8 @@ local LOOK_SECONDS = 0.4
 local PATIENT_LOOKS = 5
 
 local visit, frame
+-- Whether the player was told their coin falls short. It is said once, not at every vendor, until a repair is paid or due no more.
+local toldShort = false
 
 -- |W keeps an amount and its coin on one row of the chat window, as Blizzard's bag does (ContainerFrame.lua).
 local function Money(amount)
@@ -62,7 +64,11 @@ end
 
 -- The repair's outcome: its line's key and coin arguments, or nil when nothing was repaired or tried.
 local function RepairOutcome()
-	if visit.short then return "short", Money(visit.short) end
+	if visit.short then
+		if toldShort then return nil end
+		toldShort = true
+		return "short", Money(visit.short)
+	end
 	if not visit.mended then return nil end
 	local cost, guild = visit.cost, GuildShare()
 	if guild >= cost then return "repairedGuild", Money(cost) end
@@ -132,6 +138,7 @@ local function Finish()
 	end
 	Speak()
 	local reopened = visit.reopened
+	if visit.mended then toldShort = false end
 	visit = nil
 	if reopened then Start() end
 end
@@ -197,6 +204,8 @@ function Start()
 	if not ns.options.enabled then return end
 	local junk = ns.options.sellJunk and C_MerchantFrame.IsSellAllJunkEnabled() and C_MerchantFrame.GetNumJunkItems() or 0
 	visit = { looks = 0 }
+	-- Mended elsewhere, so the next shortage is a new one.
+	if CanMerchantRepair() and RepairCost() == 0 then toldShort = false end
 	if junk == 0 and not ns.SellsGoods() then return NextStep() end
 	local money = GetMoney()
 	if junk > 0 then

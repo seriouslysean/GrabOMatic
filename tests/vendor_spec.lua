@@ -121,7 +121,8 @@ end
 
 -- One visit. world: money, cost, junk = { price, ... } (0 never sells), guild = what guild funds will pay ("refuse" for a
 -- guild that pays nothing and repairs nothing), lag = the game's delay on every answer, closeAt, reopenAt, quiet,
--- handSale = the coin of something the player sells by hand after 1 second.
+-- handSale = the coin of something the player sells by hand after 1 second. again = what changes before each later visit in
+-- the same session: money, cost.
 local function Visit(world)
 	now, queue = 0, {}
 	client.ClearFrames()
@@ -201,6 +202,13 @@ local function Visit(world)
 		end
 	end
 	Run(10)
+	for _, change in ipairs(world.again or {}) do
+		open = false
+		client.Fire("MERCHANT_CLOSED")
+		open, world.money, cost = true, change.money or world.money, change.cost or cost
+		client.Fire("MERCHANT_SHOW")
+		Run(10)
+	end
 	assert.same({}, client.errors)
 	return table.concat(said, " | "), table.concat(repairs, ","), world.money, sounds, Bag()
 end
@@ -229,6 +237,12 @@ describe("a vendor visit", function()
 		{ "pays from the purse when the guild refuses", { money = 500, cost = 200, guild = "refuse" },
 			"Repaired your gear for 200c!", "purse", 300 },
 		{ "says so when nobody can pay", { money = 100, cost = 200, guild = "refuse" }, "Not enough coin for the 200c repair!", "", 100 },
+		-- Every vendor said it again while the player was still short.
+		{ "says once that the coin is short, then waits until it is enough",
+			{ money = 109, cost = 173, again = { {}, { money = 150, cost = 180 }, { money = 200 } } },
+			"Not enough coin for the 173c repair! | Repaired your gear for 180c!", "purse", 20 },
+		{ "says it again for a later shortage", { money = 100, cost = 200, again = { { money = 300 }, { cost = 150 } } },
+			"Not enough coin for the 200c repair! | Repaired your gear for 200c! | Not enough coin for the 150c repair!", "purse", 100 },
 		{ "counts what sold before an early close", { money = 0, cost = 200, junk = { 100, 100 }, closeAt = 0.3 },
 			"Sold your junk for 200c!", "", 200 },
 		-- The count may stop with the window, and the sale still due was never named.
